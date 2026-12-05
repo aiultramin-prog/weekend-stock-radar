@@ -1,18 +1,51 @@
 {
-  "updatedAt": "2026-12-05T07:10:00Z",
-  "updatedKst": "12/05 16:10 KST",
-  "fxRate": 1321.0,
+  "updatedAt": "2026-12-05T07:12:42Z",
+  "updatedKst": "12/05 16:12 KST",
+  "fxRate": 1322.7,
   "quotes": {
-    "BITO": { "price": 12.92, "source": "yahoo" },
-    "BITX": { "price": 6.16, "source": "yahoo" },
-    "BITU": { "price": 4.76, "source": "yahoo" },
-    "ETHU": { "price": 9.14, "source": "yahoo" },
-    "SOLT": { "price": 19.03, "source": "yahoo" },
-    "SOXL": { "price": 38.2, "source": "yahoo" },
-    "KORU": { "price": 7.63, "source": "yahoo" },
-    "RAM": { "price": 5.32, "source": "yahoo" },
-    "TSLA": { "price": 410.65, "source": "yahoo" },
-    "000660.KS": { "price": 1268000, "source": "naver" },
-    "005930.KS": { "price": 190900, "source": "naver" }
+    "BITO": {
+      "price": 12.92,
+      "source": "yahoo"
+    },
+    "BITX": {
+      "price": 6.16,
+      "source": "yahoo"
+    },
+    "BITU": {
+      "price": 4.76,
+      "source": "yahoo"
+    },
+    "ETHU": {
+      "price": 9.14,
+      "source": "yahoo"
+    },
+    "SOLT": {
+      "price": 19.03,
+      "source": "yahoo"
+    },
+    "SOXL": {
+      "price": 38.2,
+      "source": "yahoo"
+    },
+    "KORU": {
+      "price": 7.63,
+      "source": "yahoo"
+    },
+    "RAM": {
+      "price": 5.32,
+      "source": "yahoo"
+    },
+    "TSLA": {
+      "price": 410.65,
+      "source": "yahoo"
+    },
+    "000660.KS": {
+      "price": 1268000,
+      "source": "naver"
+    },
+    "005930.KS": {
+      "price": 190900,
+      "source": "naver"
+    }
   }
 }
