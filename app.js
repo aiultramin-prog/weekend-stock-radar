@@ -223,6 +223,8 @@
     expandedId: null,
     theme: 'dark',
     hasLocalProxy: false,
+    lastQuotesSyncedAt: null,
+    lastQuotesLabel: '',
 
     // Live market data
     coins: {
@@ -262,6 +264,7 @@
         if (parsed.theme) state.theme = parsed.theme;
         if (typeof parsed.fxRate === 'number' && parsed.fxRate > 500) state.fxRate = parsed.fxRate;
         if (parsed.fxManual) state.fxManual = true;
+        if (parsed.lastQuotesSyncedAt) state.lastQuotesSyncedAt = parsed.lastQuotesSyncedAt;
       } else {
         state.holdings = structuredClone(DEFAULT_HOLDINGS);
       }
@@ -282,6 +285,7 @@
         theme: state.theme,
         fxRate: state.fxRate,
         fxManual: state.fxManual,
+        lastQuotesSyncedAt: state.lastQuotesSyncedAt,
       }));
     } catch {
       // Ignore storage quota errors
@@ -523,6 +527,44 @@
     syncSimControlsFromState();
     updateBenchmarkHint();
     renderAll();
+  }
+
+  async function fetchAutoQuotes(force = false) {
+    if (location.protocol === 'file:') return;
+    try {
+      const res = await fetch(`./quotes.json?t=${Date.now()}`, { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (!data || !data.quotes) return;
+
+      const remoteTs = data.updatedAt || '';
+      if (data.updatedKst) {
+        state.lastQuotesLabel = data.updatedKst;
+        const sub = document.getElementById('marketStatusText');
+        if (sub) sub.textContent = `금요일 종가 자동 동기화 · ${data.updatedKst}`;
+      }
+
+      // Only overwrite closePrice when quotes.json is newer than last sync (or user forced reload).
+      // User's custom shares, avgPrice, and added/deleted stocks are NEVER touched.
+      if (force || (remoteTs && remoteTs !== state.lastQuotesSyncedAt)) {
+        let updatedCount = 0;
+        for (const h of state.holdings) {
+          const q = data.quotes[h.symbol];
+          if (q && typeof q.price === 'number' && Number.isFinite(q.price) && q.price > 0) {
+            h.closePrice = q.price;
+            updatedCount++;
+          }
+        }
+        state.lastQuotesSyncedAt = remoteTs;
+        saveState();
+        renderHoldingsList();
+        if (force) {
+          showToast(`최신 금요일 종가 ${updatedCount}종목을 반영했습니다.`);
+        }
+      }
+    } catch {
+      // quotes.json optional
+    }
   }
 
   async function fetchFxRate() {
@@ -1669,6 +1711,12 @@
       updateLiveNumbers();
     });
 
+    // Reload auto quotes.json manually
+    const reloadAutoBtn = document.getElementById('reloadAutoQuotesBtn');
+    if (reloadAutoBtn) {
+      reloadAutoBtn.addEventListener('click', () => fetchAutoQuotes(true));
+    }
+
     // Reset default portfolio
     document.getElementById('resetDefaultBtn').addEventListener('click', () => {
       if (!confirm('보유 종목·평단·수량을 스크린샷 초기값으로 되돌릴까요?')) return;
@@ -1745,6 +1793,7 @@
     bindEvents();
     renderAll();
 
+    fetchAutoQuotes(false);
     fetchCryptoBenchmarksAndHistory();
     fetchFxRate();
     probeLocalProxy();
