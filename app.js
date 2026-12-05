@@ -1,9 +1,9 @@
 (() => {
   'use strict';
 
-  const STORAGE_KEY = 'weekend_radar_state_v1';
+  const STORAGE_KEY = 'weekend_radar_state_v2';
 
-  // Exact initial holdings from user's Toss Securities screenshot + SK Hynix (1주, +128,286원 / 11.25%)
+  // Exact holdings synced to user's Toss Securities 12:35 KRW + USD screenshots (including FX cost basis)
   const DEFAULT_HOLDINGS = [
     {
       id: 'bito',
@@ -15,6 +15,7 @@
       shares: 127,
       closePrice: 12.92,
       avgPrice: 15.5365,
+      costKrwOverride: 2799171,
       coin: 'BTC',
       badgeText: '₿',
       badgeClass: 'badge-btc1',
@@ -32,6 +33,7 @@
       shares: 212,
       closePrice: 6.16,
       avgPrice: 7.5264,
+      costKrwOverride: 2117898,
       coin: 'BTC',
       badgeText: '2x',
       badgeClass: 'badge-btc2',
@@ -49,6 +51,7 @@
       shares: 383,
       closePrice: 4.76,
       avgPrice: 7.4789,
+      costKrwOverride: 3878961,
       coin: 'BTC',
       badgeText: '2x',
       badgeClass: 'badge-bitu',
@@ -64,8 +67,9 @@
       group: 'crypto',
       currency: 'USD',
       shares: 277,
-      closePrice: 9.13,
+      closePrice: 9.14,
       avgPrice: 11.2761,
+      costKrwOverride: 4464909,
       coin: 'ETH',
       badgeText: '2x',
       badgeClass: 'badge-eth2',
@@ -81,8 +85,9 @@
       group: 'crypto',
       currency: 'USD',
       shares: 186,
-      closePrice: 19.00,
+      closePrice: 19.03,
       avgPrice: 23.8241,
+      costKrwOverride: 6302580,
       coin: 'SOL',
       badgeText: '2x',
       badgeClass: 'badge-sol2',
@@ -100,6 +105,7 @@
       shares: 410,
       closePrice: 38.20,
       avgPrice: 33.1770,
+      costKrwOverride: 18250664,
       coin: 'BTC',
       badgeText: '3x',
       badgeClass: 'badge-soxl',
@@ -117,6 +123,7 @@
       shares: 34,
       closePrice: 7.63,
       avgPrice: 4.7500,
+      costKrwOverride: 216990,
       coin: 'BTC',
       badgeText: '3x',
       badgeClass: 'badge-koru',
@@ -132,8 +139,9 @@
       group: 'us_equity',
       currency: 'USD',
       shares: 20,
-      closePrice: 5.30,
+      closePrice: 5.32,
       avgPrice: 3.3000,
+      costKrwOverride: 88677,
       coin: 'BTC',
       badgeText: '2x',
       badgeClass: 'badge-ram',
@@ -149,8 +157,9 @@
       group: 'us_equity',
       currency: 'USD',
       shares: 0.00801,
-      closePrice: 410.54,
+      closePrice: 410.65,
       avgPrice: 293.87,
+      costKrwOverride: 2972,
       coin: 'BTC',
       badgeText: 'T',
       badgeClass: 'badge-tsla',
@@ -166,8 +175,9 @@
       group: 'kr_equity',
       currency: 'KRW',
       shares: 1,
-      closePrice: 1269000,
-      avgPrice: 1140714,
+      closePrice: 1268000,
+      avgPrice: 1139714,
+      costKrwOverride: 1139714,
       coin: 'BTC',
       badgeText: 'SK',
       badgeClass: 'badge-sk',
@@ -185,6 +195,7 @@
       shares: 7,
       closePrice: 190900,
       avgPrice: 177080,
+      costKrwOverride: 1239560,
       coin: 'BTC',
       badgeText: '삼성',
       badgeClass: 'badge-ss',
@@ -200,7 +211,7 @@
   const state = {
     holdings: [],
     cash: { ...DEFAULT_CASH },
-    fxRate: 1320.98,
+    fxRate: 1321.0,
     fxManual: false,
     currency: 'KRW',      // 'KRW' | 'USD'
     displayMode: 'value', // 'value' | 'price'
@@ -749,6 +760,20 @@
     const toKrw = (v) => (h.currency === 'KRW' ? v : v * state.fxRate);
     const toUsd = (v) => (h.currency === 'USD' ? v : v / state.fxRate);
 
+    const estValKrw = toKrw(estValNative);
+    const estValUsd = toUsd(estValNative);
+    const closeValKrw = toKrw(closeValNative);
+    const closeValUsd = toUsd(closeValNative);
+    const costKrw =
+      typeof h.costKrwOverride === 'number' && h.costKrwOverride > 0
+        ? h.costKrwOverride
+        : toKrw(costNative);
+    const costUsd = toUsd(costNative);
+    const totalPnlKrw = estValKrw - costKrw;
+    const totalPnlUsd = estValUsd - costUsd;
+    const totalPnlPctKrw = costKrw > 0 ? (totalPnlKrw / costKrw) * 100 : 0;
+    const totalPnlPctUsd = costUsd > 0 ? (totalPnlUsd / costUsd) * 100 : 0;
+
     // Break-even coin price calculation
     let breakevenCoin = null;
     let breakevenNeededCoinPct = null;
@@ -775,17 +800,19 @@
       wkDiffNative,
       totalPnlNative,
       totalPnlPct,
+      totalPnlPctKrw,
+      totalPnlPctUsd,
       closePnlPct,
-      estValKrw: toKrw(estValNative),
-      estValUsd: toUsd(estValNative),
-      closeValKrw: toKrw(closeValNative),
-      closeValUsd: toUsd(closeValNative),
-      costKrw: toKrw(costNative),
-      costUsd: toUsd(costNative),
+      estValKrw,
+      estValUsd,
+      closeValKrw,
+      closeValUsd,
+      costKrw,
+      costUsd,
       wkDiffKrw: toKrw(wkDiffNative),
       wkDiffUsd: toUsd(wkDiffNative),
-      totalPnlKrw: toKrw(totalPnlNative),
-      totalPnlUsd: toUsd(totalPnlNative),
+      totalPnlKrw,
+      totalPnlUsd,
       breakevenCoin,
       breakevenNeededCoinPct,
     };
@@ -811,7 +838,16 @@
 
     const totalPnlKrw = totalEstKrw - totalCostKrw;
     const totalPnlUsd = totalEstUsd - totalCostUsd;
-    const totalPnlPct = totalCostKrw > 0 ? (totalPnlKrw / totalCostKrw) * 100 : 0;
+    const totalPnlPctKrw = totalCostKrw > 0 ? (totalPnlKrw / totalCostKrw) * 100 : 0;
+    const totalPnlPctUsd = totalCostUsd > 0 ? (totalPnlUsd / totalCostUsd) * 100 : 0;
+    const totalPnlPct = state.currency === 'KRW' ? totalPnlPctKrw : totalPnlPctUsd;
+
+    const closePnlKrw = totalCloseKrw - totalCostKrw;
+    const closePnlUsd = totalCloseUsd - totalCostUsd;
+    const closePnlPct =
+      state.currency === 'KRW'
+        ? (totalCostKrw > 0 ? (closePnlKrw / totalCostKrw) * 100 : 0)
+        : (totalCostUsd > 0 ? (closePnlUsd / totalCostUsd) * 100 : 0);
 
     const cryptoEstKrw = sum(cryptoItems, 'estValKrw');
     const cryptoEstUsd = sum(cryptoItems, 'estValUsd');
@@ -836,6 +872,9 @@
       totalEstUsd,
       totalCloseKrw,
       totalCloseUsd,
+      closePnlKrw,
+      closePnlUsd,
+      closePnlPct,
       wkDiffKrw,
       wkDiffUsd,
       wkDiffPct,
@@ -889,6 +928,10 @@
 
   function updateHero(p) {
     document.getElementById('heroTotalValue').textContent = fmtDisplayMoney(p.totalEstUsd, p.totalEstKrw, false);
+    const closeRefEl = document.getElementById('heroCloseRef');
+    if (closeRefEl) {
+      closeRefEl.textContent = `금요일 종가 기준 ${fmtDisplayMoney(p.totalCloseUsd, p.totalCloseKrw, false)} (${fmtDisplayMoney(p.closePnlUsd, p.closePnlKrw, true)} · ${fmtPct(p.closePnlPct, true)})`;
+    }
     document.getElementById('fxRateText').textContent = `₩${Math.round(state.fxRate).toLocaleString('ko-KR')}`;
 
     const wkEl = document.getElementById('heroWeekendDelta');
@@ -896,8 +939,9 @@
     wkEl.className = `pnl-value ${dirClass(p.wkDiffKrw)}`;
 
     const pnlEl = document.getElementById('heroTotalPnl');
+    const pnlSignVal = state.currency === 'KRW' ? p.totalPnlKrw : p.totalPnlUsd;
     pnlEl.textContent = `${fmtDisplayMoney(p.totalPnlUsd, p.totalPnlKrw, true)} (${fmtPct(p.totalPnlPct, true)})`;
-    pnlEl.className = `pnl-value ${dirClass(p.totalPnlKrw)}`;
+    pnlEl.className = `pnl-value ${dirClass(pnlSignVal)}`;
 
     document.getElementById('splitCryptoVal').textContent = fmtDisplayMoney(p.cryptoEstUsd, p.cryptoEstKrw, false);
     const scd = document.getElementById('splitCryptoDelta');
@@ -926,9 +970,13 @@
       case 'value_desc':
         return arr.sort((a, b) => b.estValKrw - a.estValKrw);
       case 'return_desc':
-        return arr.sort((a, b) => b.totalPnlPct - a.totalPnlPct);
+        return arr.sort((a, b) =>
+          (state.currency === 'KRW' ? b.totalPnlPctKrw - a.totalPnlPctKrw : b.totalPnlPctUsd - a.totalPnlPctUsd)
+        );
       case 'return_asc':
-        return arr.sort((a, b) => a.totalPnlPct - b.totalPnlPct);
+        return arr.sort((a, b) =>
+          (state.currency === 'KRW' ? a.totalPnlPctKrw - b.totalPnlPctKrw : a.totalPnlPctUsd - b.totalPnlPctUsd)
+        );
       default:
         return arr;
     }
@@ -975,12 +1023,15 @@
         ? fmtNativePrice(item.estPrice, h.currency)
         : (state.currency === 'KRW' ? fmtKrw(item.estValKrw) : fmtUsd(item.estValUsd));
 
+    const itemPnlPct = state.currency === 'KRW' ? item.totalPnlPctKrw : item.totalPnlPctUsd;
+    const itemPnlVal = state.currency === 'KRW' ? item.totalPnlKrw : item.totalPnlUsd;
+
     const secondaryText =
       state.displayMode === 'price'
         ? `주말 ${fmtPct(item.estRetPct, true)}`
-        : `${fmtDisplayMoney(item.totalPnlUsd, item.totalPnlKrw, true)} (${fmtPct(item.totalPnlPct, true)})`;
+        : `${fmtDisplayMoney(item.totalPnlUsd, item.totalPnlKrw, true)} (${fmtPct(itemPnlPct, true)})`;
 
-    const secondaryDir = state.displayMode === 'price' ? dirClass(item.estRetPct) : dirClass(item.totalPnlKrw);
+    const secondaryDir = state.displayMode === 'price' ? dirClass(item.estRetPct) : dirClass(itemPnlVal);
 
     const wkBadge = `${fmtNativePrice(h.closePrice, h.currency)} → ${fmtNativePrice(item.estPrice, h.currency)}`;
     const wkPctStr = fmtPct(item.estRetPct, true);
@@ -1117,11 +1168,13 @@
 
       const secondaryEl = card.querySelector('[data-role="secondary"]');
       if (secondaryEl) {
+        const itemPnlPct = state.currency === 'KRW' ? item.totalPnlPctKrw : item.totalPnlPctUsd;
+        const itemPnlVal = state.currency === 'KRW' ? item.totalPnlKrw : item.totalPnlUsd;
         secondaryEl.textContent =
           state.displayMode === 'price'
             ? `주말 ${fmtPct(item.estRetPct, true)}`
-            : `${fmtDisplayMoney(item.totalPnlUsd, item.totalPnlKrw, true)} (${fmtPct(item.totalPnlPct, true)})`;
-        secondaryEl.className = `stock-secondary ${state.displayMode === 'price' ? dirClass(item.estRetPct) : dirClass(item.totalPnlKrw)}`;
+            : `${fmtDisplayMoney(item.totalPnlUsd, item.totalPnlKrw, true)} (${fmtPct(itemPnlPct, true)})`;
+        secondaryEl.className = `stock-secondary ${state.displayMode === 'price' ? dirClass(item.estRetPct) : dirClass(itemPnlVal)}`;
       }
 
       const beEl = card.querySelector('[data-role="breakeven"]');
@@ -1607,6 +1660,9 @@
       if (field === 'customBeta') {
         h.customBeta = val;
       } else {
+        if (field === 'shares' || field === 'avgPrice') {
+          h.costKrwOverride = null;
+        }
         h[field] = val;
       }
       saveState();
