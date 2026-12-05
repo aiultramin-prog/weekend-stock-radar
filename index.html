@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>주말 주식 레이더 · Weekend Portfolio Radar</title>
+  <meta name="theme-color" content="#0d1016" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="주말레이더" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="brand-wrap">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M12 3C7.03 3 3 7.03 3 12C3 16.97 7.03 21 12 21C16.97 21 21 16.97 21 12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M12 12L18.5 5.5" stroke="#3182F6" stroke-width="2.4" stroke-linecap="round"/>
+            <circle cx="12" cy="12" r="2.5" fill="#3182F6"/>
+            <circle cx="18.5" cy="5.5" r="2.2" fill="#F04452"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">주말 시세 레이더</h1>
+          <p class="brand-sub" id="marketStatusText">24시간 코인 시세로 월요일 예상가 추적 중</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="live-pill" id="liveBadge" title="바이낸스 실시간 연결 상태">
+          <span class="live-dot"></span>
+          <span id="liveBadgeText">연결 중...</span>
+        </div>
+
+        <div class="segmented-mini" role="group" aria-label="통화 전환">
+          <button type="button" class="seg-btn" data-currency="USD">$</button>
+          <button type="button" class="seg-btn active" data-currency="KRW">원</button>
+        </div>
+
+        <button type="button" class="icon-btn" id="syncQuotesBtn" title="최신 금요일 종가 자동 동기화 (로컬 서버 실행 시)" hidden>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+            <polyline points="21 3 21 9 15 9"/>
+          </svg>
+        </button>
+
+        <button type="button" class="icon-btn" id="themeToggleBtn" title="다크/라이트 테마 전환" aria-label="테마 전환">
+          <svg id="themeIconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg id="themeIconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden>
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Live Crypto Benchmark Strip -->
+    <section class="crypto-strip" aria-label="기준 코인 실시간 시세">
+      <div class="crypto-card" data-coin="BTC" id="coinCardBTC">
+        <div class="crypto-head">
+          <span class="coin-tag btc">BTC</span>
+          <span class="coin-name">비트코인</span>
+          <span class="coin-chg flat" id="chgBTC">0.00%</span>
+        </div>
+        <div class="crypto-price" id="priceBTC">--</div>
+        <div class="crypto-meta">
+          <span id="baseLabelBTC">마감 --</span>
+          <span id="kimpBTC" class="kimp-badge" hidden></span>
+        </div>
+      </div>
+
+      <div class="crypto-card" data-coin="ETH" id="coinCardETH">
+        <div class="crypto-head">
+          <span class="coin-tag eth">ETH</span>
+          <span class="coin-name">이더리움</span>
+          <span class="coin-chg flat" id="chgETH">0.00%</span>
+        </div>
+        <div class="crypto-price" id="priceETH">--</div>
+        <div class="crypto-meta">
+          <span id="baseLabelETH">마감 --</span>
+          <span id="kimpETH" class="kimp-badge" hidden></span>
+        </div>
+      </div>
+
+      <div class="crypto-card" data-coin="SOL" id="coinCardSOL">
+        <div class="crypto-head">
+          <span class="coin-tag sol">SOL</span>
+          <span class="coin-name">솔라나</span>
+          <span class="coin-chg flat" id="chgSOL">0.00%</span>
+        </div>
+        <div class="crypto-price" id="priceSOL">--</div>
+        <div class="crypto-meta">
+          <span id="baseLabelSOL">마감 --</span>
+          <span id="kimpSOL" class="kimp-badge" hidden></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main 2-Column Workspace on Desktop, Single Column on Mobile -->
+    <main class="main-grid">
+      <!-- Left Column: Hero Summary + Simulator + Weekend Trajectory Chart -->
+      <div class="left-col">
+        <!-- Hero Account Summary Card -->
+        <section class="card hero-card">
+          <div class="hero-top">
+            <div>
+              <div class="hero-kicker-row">
+                <span class="hero-kicker">내 투자 주말 예상</span>
+                <span class="sim-banner-pill" id="simModePill" hidden>시뮬레이션 중</span>
+              </div>
+              <div class="hero-total" id="heroTotalValue">--</div>
+            </div>
+            <div class="fx-pill" id="fxDisplay" title="실시간 USD/KRW 환율 (클릭해 수정)">
+              <span class="fx-label">환율</span>
+              <span class="fx-val" id="fxRateText">₩1,321</span>
+            </div>
+          </div>
+
+          <div class="hero-pnl-grid">
+            <div class="pnl-box">
+              <span class="pnl-label">금요일 종가 대비 (주말 변동)</span>
+              <strong class="pnl-value" id="heroWeekendDelta">--</strong>
+            </div>
+            <div class="pnl-box">
+              <span class="pnl-label">평단 대비 예상 총 손익</span>
+              <strong class="pnl-value" id="heroTotalPnl">--</strong>
+            </div>
+          </div>
+
+          <!-- Group Breakdown Bar -->
+          <div class="group-split">
+            <div class="split-item">
+              <div class="split-head">
+                <span class="dot-crypto"></span>
+                <span>코인 ETF (5종)</span>
+                <span class="split-tag">직접 연동</span>
+              </div>
+              <div class="split-nums">
+                <strong id="splitCryptoVal">--</strong>
+                <span id="splitCryptoDelta" class="split-delta">--</span>
+              </div>
+            </div>
+            <div class="split-divider"></div>
+            <div class="split-item">
+              <div class="split-head">
+                <span class="dot-equity"></span>
+                <span>반도체·국내·테크 (6종)</span>
+                <span class="split-tag" id="equityModeTag">보수적 베타</span>
+              </div>
+              <div class="split-nums">
+                <strong id="splitEquityVal">--</strong>
+                <span id="splitEquityDelta" class="split-delta">--</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cash Drawer Toggle -->
+          <details class="cash-details">
+            <summary class="cash-summary">
+              <span>예수금 포함 총 자산 보기</span>
+              <strong id="totalWithCashText">--</strong>
+            </summary>
+            <div class="cash-grid">
+              <div class="cash-field">
+                <label for="cashKrwInput">원화 예수금 (원)</label>
+                <input type="number" id="cashKrwInput" step="1000" />
+              </div>
+              <div class="cash-field">
+                <label for="cashUsdInput">달러 예수금 ($)</label>
+                <input type="number" id="cashUsdInput" step="0.01" />
+              </div>
+            </div>
+          </details>
+        </section>
+
+        <!-- Mode & Benchmark Controls + What-If Simulator -->
+        <section class="card controls-card">
+          <div class="mode-tabs" role="tablist">
+            <button type="button" class="mode-tab active" data-appmode="live" role="tab">실시간 추적</button>
+            <button type="button" class="mode-tab" data-appmode="sim" role="tab">가격 시뮬레이터</button>
+          </div>
+
+          <!-- Live Mode Settings -->
+          <div id="liveControlsPanel" class="controls-body">
+            <div class="control-row">
+              <div class="control-label-wrap">
+                <span class="control-label">기준 마감 시점</span>
+                <span class="control-hint" id="benchmarkTimeHint">금요일 미장 종가 시점 코인가 대비</span>
+              </div>
+              <div class="pill-group" id="benchmarkSelector">
+                <button type="button" class="pill-btn active" data-bench="us_regular">미장 본장 마감</button>
+                <button type="button" class="pill-btn" data-bench="split_market">시장별 마감</button>
+                <button type="button" class="pill-btn" data-bench="us_after">미장 애프터</button>
+              </div>
+            </div>
+
+            <div class="control-row">
+              <div class="control-label-wrap">
+                <span class="control-label">비코인주(반도체·국장) 추정 강도</span>
+                <span class="control-hint" id="regimeHint">주말 코인 단독 변동 노이즈를 줄인 보수적 베타 적용</span>
+              </div>
+              <div class="pill-group" id="regimeSelector">
+                <button type="button" class="pill-btn active" data-regime="conservative">보수적 (권장)</button>
+                <button type="button" class="pill-btn" data-regime="empirical">6개월 실측 베타</button>
+                <button type="button" class="pill-btn" data-regime="crypto_only">코인주만 (0x)</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- What-If Simulator Panel -->
+          <div id="simControlsPanel" class="controls-body" hidden>
+            <div class="sim-header-row">
+              <label class="checkbox-inline">
+                <input type="checkbox" id="simLinkCoins" checked />
+                <span>BTC 움직일 때 ETH·SOL 동반 연동</span>
+              </label>
+              <div class="sim-quick-actions">
+                <button type="button" class="mini-action-btn" id="simResetToLiveBtn">현재가로</button>
+                <button type="button" class="mini-action-btn accent" id="simBreakevenBtn">코인주 본전가</button>
+              </div>
+            </div>
+
+            <!-- BTC Slider -->
+            <div class="sim-slider-block">
+              <div class="sim-slider-head">
+                <span class="coin-tag btc">BTC</span>
+                <div class="sim-input-wrap">
+                  <span class="unit">$</span>
+                  <input type="number" id="simInputBTC" step="100" />
+                </div>
+                <span class="sim-pct" id="simPctBTC">0.0%</span>
+              </div>
+              <input type="range" id="simRangeBTC" min="-40" max="60" step="0.5" value="0" class="styled-range btc-range" />
+              <div class="quick-pcts" data-target="BTC">
+                <button type="button" data-pct="-20">-20%</button>
+                <button type="button" data-pct="-10">-10%</button>
+                <button type="button" data-pct="0">마감가</button>
+                <button type="button" data-pct="10">+10%</button>
+                <button type="button" data-pct="20">+20%</button>
+                <button type="button" data-pct="35">+35%</button>
+              </div>
+            </div>
+
+            <!-- ETH Slider -->
+            <div class="sim-slider-block">
+              <div class="sim-slider-head">
+                <span class="coin-tag eth">ETH</span>
+                <div class="sim-input-wrap">
+                  <span class="unit">$</span>
+                  <input type="number" id="simInputETH" step="10" />
+                </div>
+                <span class="sim-pct" id="simPctETH">0.0%</span>
+              </div>
+              <input type="range" id="simRangeETH" min="-45" max="70" step="0.5" value="0" class="styled-range eth-range" />
+            </div>
+
+            <!-- SOL Slider -->
+            <div class="sim-slider-block">
+              <div class="sim-slider-head">
+                <span class="coin-tag sol">SOL</span>
+                <div class="sim-input-wrap">
+                  <span class="unit">$</span>
+                  <input type="number" id="simInputSOL" step="0.5" />
+                </div>
+                <span class="sim-pct" id="simPctSOL">0.0%</span>
+              </div>
+              <input type="range" id="simRangeSOL" min="-45" max="75" step="0.5" value="0" class="styled-range sol-range" />
+            </div>
+          </div>
+        </section>
+
+        <!-- Weekend Trajectory Mini-Chart -->
+        <section class="card chart-card">
+          <div class="chart-header">
+            <div>
+              <h2 class="section-title">주말 코인 흐름 <span class="muted-small">(금요일 마감선 기준)</span></h2>
+            </div>
+            <div class="segmented-mini" id="chartCoinSelector">
+              <button type="button" class="seg-btn active" data-chartcoin="BTC">BTC</button>
+              <button type="button" class="seg-btn" data-chartcoin="ETH">ETH</button>
+              <button type="button" class="seg-btn" data-chartcoin="SOL">SOL</button>
+            </div>
+          </div>
+          <div class="chart-canvas-wrap" id="chartContainer">
+            <div class="chart-loading">바이낸스 시간봉 데이터 불러오는 중...</div>
+          </div>
+          <div class="chart-footer" id="chartFooter">
+            <span>금요일 국장 마감(15:30) ~ 미장 본장 마감(06:00) ~ 현재</span>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Column: Portfolio Holdings List -->
+      <div class="right-col">
+        <section class="card holdings-card">
+          <div class="holdings-toolbar">
+            <div class="toolbar-left">
+              <h2 class="section-title">보유 종목 <span class="count-badge" id="holdingCountBadge">11</span></h2>
+              <select id="sortSelect" class="sort-select" aria-label="정렬 기준">
+                <option value="group">유형별 모아보기</option>
+                <option value="weekend_abs">주말 변동 큰 순</option>
+                <option value="value_desc">평가금 큰 순</option>
+                <option value="return_desc">수익률 높은 순</option>
+                <option value="return_asc">수익률 낮은 순</option>
+              </select>
+            </div>
+            <div class="toolbar-right">
+              <div class="segmented-mini" role="group" aria-label="표시 기준">
+                <button type="button" class="seg-btn" data-display="price">현재가</button>
+                <button type="button" class="seg-btn active" data-display="value">평가금</button>
+              </div>
+              <button type="button" class="add-btn" id="openAddModalBtn">+ 추가</button>
+            </div>
+          </div>
+
+          <div class="tip-strip">
+            <span>종목을 누르면 <strong>본전(평단 탈출) 필요 코인가</strong> 확인 · 평단/수량/민감도 수정이 가능합니다.</span>
+          </div>
+
+          <div id="holdingsList" class="holdings-list">
+            <!-- Rendered by app.js -->
+          </div>
+
+          <div class="holdings-footer">
+            <p class="disclaimer">
+              * 코인 직결 ETF(BITO·BITX·BITU·ETHU·SOLT)는 기초 코인의 마감 대비 등락률×레버리지로 추정하며, 선물 롤오버·괴리율에 따라 실제 시초가와 소폭 차이가 날 수 있습니다. 반도체·국내·테크주는 주말 코인 흐름 기반 베타 참고치입니다.
+            </p>
+            <div class="footer-actions">
+              <button type="button" class="text-btn" id="resetDefaultBtn">스크린샷 초기값 복원</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Add Holding Modal -->
+  <div class="modal-backdrop" id="addModalBackdrop" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
+      <div class="modal-head">
+        <h3 id="addModalTitle">새 종목 추가</h3>
+        <button type="button" class="icon-btn" id="closeAddModalBtn" aria-label="닫기">✕</button>
+      </div>
+      <form id="addHoldingForm" class="modal-form">
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="newSymbol">티커 / 종목코드</label>
+            <input type="text" id="newSymbol" placeholder="예: MSTR, NVDA, 005930.KS" required />
+          </div>
+          <div class="form-field">
+            <label for="newName">표시 이름</label>
+            <input type="text" id="newName" placeholder="예: 스트래티지" required />
+          </div>
+          <div class="form-field">
+            <label for="newCurrency">통화</label>
+            <select id="newCurrency">
+              <option value="USD">달러 (USD)</option>
+              <option value="KRW">원화 (KRW)</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="newGroup">분류</label>
+            <select id="newGroup">
+              <option value="crypto">코인 직결 ETF/주식</option>
+              <option value="us_equity">해외주식</option>
+              <option value="kr_equity">국내주식</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="newBenchmark">기준 코인</label>
+            <select id="newBenchmark">
+              <option value="BTC">BTC (비트코인)</option>
+              <option value="ETH">ETH (이더리움)</option>
+              <option value="SOL">SOL (솔라나)</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="newBeta">민감도 (배수)</label>
+            <input type="number" id="newBeta" step="0.05" value="1.0" required />
+          </div>
+          <div class="form-field">
+            <label for="newShares">보유 수량</label>
+            <input type="number" id="newShares" step="any" placeholder="10" required />
+          </div>
+          <div class="form-field">
+            <label for="newClose">금요일 종가</label>
+            <input type="number" id="newClose" step="any" placeholder="100" required />
+          </div>
+          <div class="form-field full">
+            <label for="newAvg">내 평단가</label>
+            <input type="number" id="newAvg" step="any" placeholder="95" required />
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" id="cancelAddModalBtn">취소</button>
+          <button type="submit" class="btn-primary">추가하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

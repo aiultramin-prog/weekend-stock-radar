@@ -1,0 +1,23 @@
+{
+  "name": "주말 시세 레이더",
+  "short_name": "주말레이더",
+  "description": "24시간 코인 시세로 내 주식의 월요일 예상가와 손익을 실시간 추정하는 앱",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0d1016",
+  "theme_color": "#0d1016",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
