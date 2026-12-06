@@ -2,6 +2,33 @@
   'use strict';
 
   const STORAGE_KEY = 'weekend_radar_state_v2';
+  const BENCH_COINS = ['BTC', 'ETH', 'SOL', 'GOLD'];
+  const BINANCE_SYMBOLS = { BTC: 'BTCUSDT', ETH: 'ETHUSDT', SOL: 'SOLUSDT', GOLD: 'PAXGUSDT' };
+  const SYMBOL_TO_COIN = { BTCUSDT: 'BTC', ETHUSDT: 'ETH', SOLUSDT: 'SOL', PAXGUSDT: 'GOLD' };
+  const GRAMS_PER_DON = 3.75;
+  const GRAMS_PER_TROY_OZ = 31.1034768;
+  const DON_IN_TROY_OZ = GRAMS_PER_DON / GRAMS_PER_TROY_OZ;
+
+  const DEFAULT_GOLD_HOLDING = {
+    id: 'gold_24k',
+    symbol: 'KRX_GOLD_DON',
+    name: '순금 24K',
+    subtitle: '실물 금 · 1돈(3.75g)',
+    group: 'gold',
+    currency: 'KRW',
+    unit: '돈',
+    shares: 45,
+    closePrice: 581588,
+    avgPrice: 0,
+    costKrwOverride: null,
+    coin: 'GOLD',
+    badgeText: '금',
+    badgeClass: 'badge-gold',
+    conservativeBeta: 1.0,
+    empiricalBeta: 1.0,
+    customBeta: null,
+    goldPremiumPct: 0,
+  };
 
   // Exact holdings synced to user's Toss Securities 12:35 KRW + USD screenshots (including FX cost basis)
   const DEFAULT_HOLDINGS = [
@@ -203,6 +230,7 @@
       empiricalBeta: 0.57,
       customBeta: null,
     },
+    structuredClone(DEFAULT_GOLD_HOLDING),
   ];
 
   const DEFAULT_CASH = { krw: 12618683, usd: 302.41 };
@@ -225,19 +253,22 @@
     hasLocalProxy: false,
     lastQuotesSyncedAt: null,
     lastQuotesLabel: '',
+    goldMigrated: false,
 
     // Live market data
     coins: {
-      BTC: { live: 0, prevLive: 0, usRegular: 0, usAfter: 0, krNxt: 0, upbitKrw: 0, klines: [] },
-      ETH: { live: 0, prevLive: 0, usRegular: 0, usAfter: 0, krNxt: 0, upbitKrw: 0, klines: [] },
-      SOL: { live: 0, prevLive: 0, usRegular: 0, usAfter: 0, krNxt: 0, upbitKrw: 0, klines: [] },
+      BTC: { live: 0, prevLive: 0, usRegular: 0, usAfter: 0, krNxt: 0, krClose: 0, upbitKrw: 0, klines: [] },
+      ETH: { live: 0, prevLive: 0, usRegular: 0, usAfter: 0, krNxt: 0, krClose: 0, upbitKrw: 0, klines: [] },
+      SOL: { live: 0, prevLive: 0, usRegular: 0, usAfter: 0, krNxt: 0, krClose: 0, upbitKrw: 0, klines: [] },
+      GOLD: { live: 0, prevLive: 0, usRegular: 0, usAfter: 0, krNxt: 0, krClose: 0, upbitKrw: 0, klines: [] },
     },
     benchTimestamps: {
       usRegular: 0,
       usAfter: 0,
       krNxt: 0,
+      krClose: 0,
     },
-    simPrices: { BTC: 0, ETH: 0, SOL: 0 },
+    simPrices: { BTC: 0, ETH: 0, SOL: 0, GOLD: 0 },
     wsConnected: false,
   };
 
@@ -265,11 +296,21 @@
         if (typeof parsed.fxRate === 'number' && parsed.fxRate > 500) state.fxRate = parsed.fxRate;
         if (parsed.fxManual) state.fxManual = true;
         if (parsed.lastQuotesSyncedAt) state.lastQuotesSyncedAt = parsed.lastQuotesSyncedAt;
+        state.goldMigrated = Boolean(parsed.goldMigrated);
+        if (!state.goldMigrated) {
+          if (!state.holdings.some((h) => h.group === 'gold' || h.id === 'gold_24k')) {
+            state.holdings.push(structuredClone(DEFAULT_GOLD_HOLDING));
+          }
+          state.goldMigrated = true;
+          saveState();
+        }
       } else {
         state.holdings = structuredClone(DEFAULT_HOLDINGS);
+        state.goldMigrated = true;
       }
     } catch {
       state.holdings = structuredClone(DEFAULT_HOLDINGS);
+      state.goldMigrated = true;
     }
   }
 
@@ -286,6 +327,7 @@
         fxRate: state.fxRate,
         fxManual: state.fxManual,
         lastQuotesSyncedAt: state.lastQuotesSyncedAt,
+        goldMigrated: state.goldMigrated,
       }));
     } catch {
       // Ignore storage quota errors
@@ -333,7 +375,7 @@
 
   function fmtCoinPrice(coin, price) {
     if (!price || !Number.isFinite(price)) return '--';
-    const dec = coin === 'BTC' ? 0 : coin === 'ETH' ? 2 : 2;
+    const dec = coin === 'BTC' || coin === 'GOLD' ? 0 : 2;
     return '$' + price.toLocaleString('en-US', {
       minimumFractionDigits: dec,
       maximumFractionDigits: dec,
@@ -346,7 +388,14 @@
     return `${sign}${pct.toFixed(2)}%`;
   }
 
-  function fmtShares(n) {
+  function fmtShares(n, unit = '주') {
+    if (unit === '돈') {
+      const donStr = Math.abs(n - Math.round(n)) < 1e-6
+        ? Math.round(n).toLocaleString('ko-KR')
+        : Number(n.toFixed(3)).toLocaleString('ko-KR');
+      const g = Number((n * GRAMS_PER_DON).toFixed(2));
+      return `${donStr}돈 (${g.toLocaleString('ko-KR')}g)`;
+    }
     if (Math.abs(n - Math.round(n)) < 1e-6) return `${Math.round(n).toLocaleString('ko-KR')}주`;
     return `${Number(n.toFixed(5))}주`;
   }
@@ -461,14 +510,15 @@
     const usRegMs = getLastMarketCloseUtcMs('America/New_York', 16, 0);
     const usAfterMs = getLastMarketCloseUtcMs('America/New_York', 20, 0);
     const krNxtMs = getLastMarketCloseUtcMs('Asia/Seoul', 20, 0);
+    const krCloseMs = getLastMarketCloseUtcMs('Asia/Seoul', 15, 30);
 
-    state.benchTimestamps = { usRegular: usRegMs, usAfter: usAfterMs, krNxt: krNxtMs };
+    state.benchTimestamps = { usRegular: usRegMs, usAfter: usAfterMs, krNxt: krNxtMs, krClose: krCloseMs };
 
-    const coins = ['BTC', 'ETH', 'SOL'];
+    const coins = BENCH_COINS;
     const nowMs = Date.now();
     // Fetch 72h of 1h candles (covers Friday morning KST through Sunday night) + 15m around exact close times
     await Promise.all(coins.map(async (coin) => {
-      const symbol = `${coin}USDT`;
+      const symbol = BINANCE_SYMBOLS[coin];
       try {
         const [k1hRes, tickerRes] = await Promise.all([
           fetch(`https://api.binance.com/api/v3/klines?symbol=${symbol}&interval=1h&limit=72`),
@@ -513,6 +563,7 @@
           state.coins[coin].usRegular = findCloseAt(usRegMs);
           state.coins[coin].usAfter = findCloseAt(usAfterMs);
           state.coins[coin].krNxt = findCloseAt(krNxtMs);
+          state.coins[coin].krClose = findCloseAt(krCloseMs);
         }
       } catch (err) {
         console.warn(`Binance fetch failed for ${coin}:`, err);
@@ -653,7 +704,7 @@
 
     try {
       ws = new WebSocket(
-        'wss://stream.binance.com:9443/stream?streams=btcusdt@miniTicker/ethusdt@miniTicker/solusdt@miniTicker'
+        'wss://stream.binance.com:9443/stream?streams=btcusdt@miniTicker/ethusdt@miniTicker/solusdt@miniTicker/paxgusdt@miniTicker'
       );
 
       ws.onopen = () => {
@@ -669,8 +720,8 @@
           const msg = JSON.parse(evt.data);
           const d = msg.data;
           if (!d || !d.s || !d.c) return;
-          const coin = d.s.replace('USDT', '');
-          if (!state.coins[coin]) return;
+          const coin = SYMBOL_TO_COIN[d.s];
+          if (!coin || !state.coins[coin]) return;
           const nextPrice = parseFloat(d.c);
           if (!Number.isFinite(nextPrice)) return;
 
@@ -729,12 +780,12 @@
   setInterval(async () => {
     if (state.wsConnected) return;
     try {
-      const res = await fetch('https://api.binance.com/api/v3/ticker/price?symbols=["BTCUSDT","ETHUSDT","SOLUSDT"]');
+      const res = await fetch('https://api.binance.com/api/v3/ticker/price?symbols=["BTCUSDT","ETHUSDT","SOLUSDT","PAXGUSDT"]');
       const arr = await res.json();
       if (!Array.isArray(arr)) return;
       for (const item of arr) {
-        const coin = item.symbol.replace('USDT', '');
-        if (state.coins[coin]) {
+        const coin = SYMBOL_TO_COIN[item.symbol];
+        if (coin && state.coins[coin]) {
           state.coins[coin].prevLive = state.coins[coin].live;
           state.coins[coin].live = parseFloat(item.price);
         }
@@ -752,6 +803,7 @@
 
   // ---------- Estimation Model ----------
   function getEffectiveBeta(h) {
+    if (h.group === 'gold') return 1.0;
     if (h.customBeta !== null && h.customBeta !== undefined && Number.isFinite(h.customBeta)) {
       return h.customBeta;
     }
@@ -766,6 +818,7 @@
   function getBenchmarkCoinPrice(coin, holdingGroup = 'us_equity') {
     const c = state.coins[coin];
     if (!c) return 0;
+    if (coin === 'GOLD') return c.krClose || c.usRegular || c.live;
     if (state.benchmarkMode === 'us_after') return c.usAfter || c.usRegular || c.live;
     if (state.benchmarkMode === 'split_market' && holdingGroup === 'kr_equity') {
       return c.krNxt || c.usRegular || c.live;
@@ -781,6 +834,87 @@
   }
 
   function calcHolding(h) {
+    if (h.group === 'gold') {
+      const curGoldOz = getActiveCoinPrice('GOLD');
+      const baseGoldOz = getBenchmarkCoinPrice('GOLD', 'gold');
+      const premPct = Number.isFinite(h.goldPremiumPct) ? h.goldPremiumPct : 0;
+      const premFactor = 1 + premPct / 100;
+      const estPrice = curGoldOz > 0
+        ? curGoldOz * state.fxRate * DON_IN_TROY_OZ * premFactor
+        : h.closePrice;
+      const estRet = h.closePrice > 0 ? (estPrice - h.closePrice) / h.closePrice : 0;
+      const coinRet = baseGoldOz > 0 ? (curGoldOz - baseGoldOz) / baseGoldOz : 0;
+
+      const closeValNative = h.closePrice * h.shares;
+      const estValNative = estPrice * h.shares;
+      const hasCost = Number.isFinite(h.avgPrice) && h.avgPrice > 0;
+      const costNative = hasCost ? h.avgPrice * h.shares : 0;
+
+      const wkDiffNative = estValNative - closeValNative;
+      const totalPnlNative = hasCost ? estValNative - costNative : 0;
+      const totalPnlPct = hasCost && costNative > 0 ? (totalPnlNative / costNative) * 100 : null;
+      const closePnlNative = hasCost ? closeValNative - costNative : 0;
+      const closePnlPct = hasCost && costNative > 0 ? (closePnlNative / costNative) * 100 : 0;
+
+      const toKrw = (v) => (h.currency === 'KRW' ? v : v * state.fxRate);
+      const toUsd = (v) => (h.currency === 'USD' ? v : v / state.fxRate);
+
+      const estValKrw = toKrw(estValNative);
+      const estValUsd = toUsd(estValNative);
+      const closeValKrw = toKrw(closeValNative);
+      const closeValUsd = toUsd(closeValNative);
+      const costKrw = hasCost ? toKrw(costNative) : 0;
+      const costUsd = hasCost ? toUsd(costNative) : 0;
+      const totalPnlKrw = hasCost ? estValKrw - costKrw : 0;
+      const totalPnlUsd = hasCost ? estValUsd - costUsd : 0;
+      const totalPnlPctKrw = hasCost && costKrw > 0 ? (totalPnlKrw / costKrw) * 100 : null;
+      const totalPnlPctUsd = hasCost && costUsd > 0 ? (totalPnlUsd / costUsd) * 100 : null;
+
+      let breakevenCoin = null;
+      let breakevenNeededCoinPct = null;
+      if (hasCost && state.fxRate > 0 && premFactor > 0) {
+        breakevenCoin = h.avgPrice / (state.fxRate * DON_IN_TROY_OZ * premFactor);
+        if (breakevenCoin > 0 && curGoldOz > 0) {
+          breakevenNeededCoinPct = ((breakevenCoin - curGoldOz) / curGoldOz) * 100;
+        }
+      }
+
+      return {
+        holding: h,
+        beta: 1.0,
+        baseCoin: baseGoldOz,
+        curCoin: curGoldOz,
+        coinRetPct: coinRet * 100,
+        estRetPct: estRet * 100,
+        estPrice,
+        closeValNative,
+        estValNative,
+        costNative,
+        wkDiffNative,
+        totalPnlNative,
+        totalPnlPct,
+        totalPnlPctKrw,
+        totalPnlPctUsd,
+        closePnlPct,
+        estValKrw,
+        estValUsd,
+        closeValKrw,
+        closeValUsd,
+        costKrw,
+        costUsd,
+        closePnlKrw: toKrw(closePnlNative),
+        closePnlUsd: toUsd(closePnlNative),
+        wkDiffKrw: toKrw(wkDiffNative),
+        wkDiffUsd: toUsd(wkDiffNative),
+        totalPnlKrw,
+        totalPnlUsd,
+        breakevenCoin,
+        breakevenNeededCoinPct,
+        hasCostBasis: hasCost,
+        goldPricePerGramKrw: estPrice / GRAMS_PER_DON,
+      };
+    }
+
     const beta = getEffectiveBeta(h);
     const baseCoin = getBenchmarkCoinPrice(h.coin, h.group);
     const curCoin = getActiveCoinPrice(h.coin);
@@ -851,12 +985,15 @@
       closeValUsd,
       costKrw,
       costUsd,
+      closePnlKrw: closeValKrw - costKrw,
+      closePnlUsd: closeValUsd - costUsd,
       wkDiffKrw: toKrw(wkDiffNative),
       wkDiffUsd: toUsd(wkDiffNative),
       totalPnlKrw,
       totalPnlUsd,
       breakevenCoin,
       breakevenNeededCoinPct,
+      hasCostBasis: true,
     };
   }
 
@@ -865,27 +1002,30 @@
     const sum = (arr, key) => arr.reduce((acc, x) => acc + x[key], 0);
 
     const cryptoItems = items.filter((x) => x.holding.group === 'crypto');
-    const equityItems = items.filter((x) => x.holding.group !== 'crypto');
+    const equityItems = items.filter((x) => x.holding.group === 'us_equity' || x.holding.group === 'kr_equity');
+    const goldItems = items.filter((x) => x.holding.group === 'gold');
+    const costItems = items.filter((x) => x.hasCostBasis);
 
     const totalEstKrw = sum(items, 'estValKrw');
     const totalEstUsd = sum(items, 'estValUsd');
     const totalCloseKrw = sum(items, 'closeValKrw');
     const totalCloseUsd = sum(items, 'closeValUsd');
-    const totalCostKrw = sum(items, 'costKrw');
-    const totalCostUsd = sum(items, 'costUsd');
+
+    const totalCostKrw = sum(costItems, 'costKrw');
+    const totalCostUsd = sum(costItems, 'costUsd');
+    const totalPnlKrw = sum(costItems, 'totalPnlKrw');
+    const totalPnlUsd = sum(costItems, 'totalPnlUsd');
+    const closePnlKrw = sum(costItems, 'closePnlKrw');
+    const closePnlUsd = sum(costItems, 'closePnlUsd');
 
     const wkDiffKrw = totalEstKrw - totalCloseKrw;
     const wkDiffUsd = totalEstUsd - totalCloseUsd;
     const wkDiffPct = totalCloseKrw > 0 ? (wkDiffKrw / totalCloseKrw) * 100 : 0;
 
-    const totalPnlKrw = totalEstKrw - totalCostKrw;
-    const totalPnlUsd = totalEstUsd - totalCostUsd;
     const totalPnlPctKrw = totalCostKrw > 0 ? (totalPnlKrw / totalCostKrw) * 100 : 0;
     const totalPnlPctUsd = totalCostUsd > 0 ? (totalPnlUsd / totalCostUsd) * 100 : 0;
     const totalPnlPct = state.currency === 'KRW' ? totalPnlPctKrw : totalPnlPctUsd;
 
-    const closePnlKrw = totalCloseKrw - totalCostKrw;
-    const closePnlUsd = totalCloseUsd - totalCostUsd;
     const closePnlPct =
       state.currency === 'KRW'
         ? (totalCostKrw > 0 ? (closePnlKrw / totalCostKrw) * 100 : 0)
@@ -905,11 +1045,23 @@
     const equityCloseKrw = sum(equityItems, 'closeValKrw');
     const equityWkPct = equityCloseKrw > 0 ? (equityWkKrw / equityCloseKrw) * 100 : 0;
 
+    const goldEstKrw = sum(goldItems, 'estValKrw');
+    const goldEstUsd = sum(goldItems, 'estValUsd');
+    const goldWkKrw = sum(goldItems, 'wkDiffKrw');
+    const goldWkUsd = sum(goldItems, 'wkDiffUsd');
+    const goldCloseKrw = sum(goldItems, 'closeValKrw');
+    const goldWkPct = goldCloseKrw > 0 ? (goldWkKrw / goldCloseKrw) * 100 : 0;
+    const goldTotalDon = goldItems.reduce((acc, x) => acc + x.holding.shares, 0);
+
     const cashKrwTotal = state.cash.krw + state.cash.usd * state.fxRate;
     const cashUsdTotal = state.cash.usd + state.cash.krw / state.fxRate;
 
     return {
       items,
+      cryptoItems,
+      equityItems,
+      goldItems,
+      hasUnpricedCost: items.some((x) => !x.hasCostBasis),
       totalEstKrw,
       totalEstUsd,
       totalCloseKrw,
@@ -933,6 +1085,12 @@
       equityWkKrw,
       equityWkUsd,
       equityWkPct,
+      goldEstKrw,
+      goldEstUsd,
+      goldWkKrw,
+      goldWkUsd,
+      goldWkPct,
+      goldTotalDon,
       grandTotalKrw: totalEstKrw + cashKrwTotal,
       grandTotalUsd: totalEstUsd + cashUsdTotal,
     };
@@ -966,9 +1124,64 @@
         kimpEl.hidden = true;
       }
     }
+
+    const goldCoinName = document.getElementById('coinNameGOLD');
+    const goldPriceEl = document.getElementById('priceGOLD');
+    const goldChgEl = document.getElementById('chgGOLD');
+    const goldBaseEl = document.getElementById('baseLabelGOLD');
+    const goldKimpEl = document.getElementById('kimpGOLD');
+    if (goldPriceEl) {
+      const activeOz = getActiveCoinPrice('GOLD');
+      const baseOz = getBenchmarkCoinPrice('GOLD', 'gold');
+      const primaryGold = state.holdings.find((h) => h.group === 'gold');
+      const premPct = primaryGold && Number.isFinite(primaryGold.goldPremiumPct) ? primaryGold.goldPremiumPct : 0;
+      const liveDonKrw = activeOz > 0
+        ? activeOz * state.fxRate * DON_IN_TROY_OZ * (1 + premPct / 100)
+        : (primaryGold ? primaryGold.closePrice : 0);
+
+      if (state.currency === 'KRW') {
+        if (goldCoinName) goldCoinName.textContent = '순금 1돈';
+        goldPriceEl.textContent = liveDonKrw > 0 ? fmtKrw(liveDonKrw) : '--';
+        const refClose = primaryGold && primaryGold.closePrice > 0 ? primaryGold.closePrice : 0;
+        const pct = refClose > 0 && liveDonKrw > 0
+          ? ((liveDonKrw - refClose) / refClose) * 100
+          : (baseOz > 0 ? ((activeOz - baseOz) / baseOz) * 100 : 0);
+        goldChgEl.textContent = fmtPct(pct, true);
+        goldChgEl.className = `coin-chg ${chgPillClass(pct)}`;
+        goldBaseEl.textContent = `국제 ${fmtCoinPrice('GOLD', activeOz)}/oz`;
+        if (liveDonKrw > 0) {
+          goldKimpEl.hidden = false;
+          goldKimpEl.textContent = `1g ${fmtKrw(liveDonKrw / GRAMS_PER_DON)}`;
+        } else {
+          goldKimpEl.hidden = true;
+        }
+      } else {
+        if (goldCoinName) goldCoinName.textContent = '국제 금 /oz';
+        goldPriceEl.textContent = fmtCoinPrice('GOLD', activeOz);
+        const pct = baseOz > 0 ? ((activeOz - baseOz) / baseOz) * 100 : 0;
+        goldChgEl.textContent = fmtPct(pct, true);
+        goldChgEl.className = `coin-chg ${chgPillClass(pct)}`;
+        goldBaseEl.textContent = `KRX마감 ${fmtCoinPrice('GOLD', baseOz)}/oz`;
+        if (activeOz > 0) {
+          goldKimpEl.hidden = false;
+          goldKimpEl.textContent = `1돈 ${fmtUsd(activeOz * DON_IN_TROY_OZ, false, 0)}`;
+        } else {
+          goldKimpEl.hidden = true;
+        }
+      }
+    }
   }
 
   function updateHero(p) {
+    const heroKicker = document.getElementById('heroKicker');
+    if (heroKicker) {
+      heroKicker.textContent = p.goldItems.length > 0 ? '내 투자 · 순금 주말 예상' : '내 투자 주말 예상';
+    }
+    const pnlLabel = document.getElementById('heroTotalPnlLabel');
+    if (pnlLabel) {
+      pnlLabel.textContent = p.hasUnpricedCost ? '평단 대비 손익 (매입가 입력 종목)' : '평단 대비 예상 총 손익';
+    }
+
     document.getElementById('heroTotalValue').textContent = fmtDisplayMoney(p.totalEstUsd, p.totalEstKrw, false);
     const closeRefEl = document.getElementById('heroCloseRef');
     if (closeRefEl) {
@@ -985,15 +1198,32 @@
     pnlEl.textContent = `${fmtDisplayMoney(p.totalPnlUsd, p.totalPnlKrw, true)} (${fmtPct(p.totalPnlPct, true)})`;
     pnlEl.className = `pnl-value ${dirClass(pnlSignVal)}`;
 
+    const cryptoLabel = document.getElementById('splitCryptoLabel');
+    if (cryptoLabel) cryptoLabel.textContent = `코인 ETF (${p.cryptoItems.length}종)`;
     document.getElementById('splitCryptoVal').textContent = fmtDisplayMoney(p.cryptoEstUsd, p.cryptoEstKrw, false);
     const scd = document.getElementById('splitCryptoDelta');
     scd.textContent = `${fmtDisplayMoney(p.cryptoWkUsd, p.cryptoWkKrw, true)} (${fmtPct(p.cryptoWkPct, true)})`;
     scd.className = `split-delta ${dirClass(p.cryptoWkKrw)}`;
 
+    const equityLabel = document.getElementById('splitEquityLabel');
+    if (equityLabel) equityLabel.textContent = `반도체·국내·테크 (${p.equityItems.length}종)`;
     document.getElementById('splitEquityVal').textContent = fmtDisplayMoney(p.equityEstUsd, p.equityEstKrw, false);
     const sed = document.getElementById('splitEquityDelta');
     sed.textContent = `${fmtDisplayMoney(p.equityWkUsd, p.equityWkKrw, true)} (${fmtPct(p.equityWkPct, true)})`;
     sed.className = `split-delta ${dirClass(p.equityWkKrw)}`;
+
+    const goldRow = document.getElementById('splitGoldRow');
+    if (goldRow) {
+      goldRow.hidden = p.goldItems.length === 0;
+      if (p.goldItems.length > 0) {
+        const donLabel = Number(p.goldTotalDon.toFixed(2)).toLocaleString('ko-KR');
+        document.getElementById('splitGoldLabel').textContent = `순금 24K (${donLabel}돈)`;
+        document.getElementById('splitGoldVal').textContent = fmtDisplayMoney(p.goldEstUsd, p.goldEstKrw, false);
+        const sgd = document.getElementById('splitGoldDelta');
+        sgd.textContent = `${fmtDisplayMoney(p.goldWkUsd, p.goldWkKrw, true)} (${fmtPct(p.goldWkPct, true)})`;
+        sgd.className = `split-delta ${dirClass(p.goldWkKrw)}`;
+      }
+    }
 
     const eqTag = document.getElementById('equityModeTag');
     eqTag.textContent =
@@ -1012,13 +1242,23 @@
       case 'value_desc':
         return arr.sort((a, b) => b.estValKrw - a.estValKrw);
       case 'return_desc':
-        return arr.sort((a, b) =>
-          (state.currency === 'KRW' ? b.totalPnlPctKrw - a.totalPnlPctKrw : b.totalPnlPctUsd - a.totalPnlPctUsd)
-        );
+        return arr.sort((a, b) => {
+          const av = state.currency === 'KRW' ? a.totalPnlPctKrw : a.totalPnlPctUsd;
+          const bv = state.currency === 'KRW' ? b.totalPnlPctKrw : b.totalPnlPctUsd;
+          if (av === null && bv === null) return 0;
+          if (av === null) return 1;
+          if (bv === null) return -1;
+          return bv - av;
+        });
       case 'return_asc':
-        return arr.sort((a, b) =>
-          (state.currency === 'KRW' ? a.totalPnlPctKrw - b.totalPnlPctKrw : a.totalPnlPctUsd - b.totalPnlPctUsd)
-        );
+        return arr.sort((a, b) => {
+          const av = state.currency === 'KRW' ? a.totalPnlPctKrw : a.totalPnlPctUsd;
+          const bv = state.currency === 'KRW' ? b.totalPnlPctKrw : b.totalPnlPctUsd;
+          if (av === null && bv === null) return 0;
+          if (av === null) return 1;
+          if (bv === null) return -1;
+          return av - bv;
+        });
       default:
         return arr;
     }
@@ -1026,6 +1266,9 @@
 
   function linkPillMeta(item) {
     const { holding, beta } = item;
+    if (holding.group === 'gold') {
+      return { text: 'PAXG 실시간', cls: 'direct-gold' };
+    }
     const bStr = `${beta.toFixed(2).replace(/\.00$/, '')}x`;
     if (holding.group === 'crypto') {
       const cls = holding.coin === 'ETH' ? 'direct-eth' : holding.coin === 'SOL' ? 'direct-sol' : 'direct';
@@ -1036,6 +1279,30 @@
 
   function buildBreakevenHtml(item) {
     const { holding, beta, breakevenCoin, breakevenNeededCoinPct, totalPnlNative, totalPnlPct } = item;
+    if (holding.group === 'gold') {
+      if (!item.hasCostBasis) {
+        return `
+          <span class="breakeven-label">국제 금 <strong>${fmtCoinPrice('GOLD', item.curCoin)}/oz</strong> · 1g <strong>${fmtKrw(item.goldPricePerGramKrw)}</strong></span>
+          <span class="breakeven-val">매입가 입력 시 손익 계산</span>
+        `;
+      }
+      if (totalPnlNative >= 0) {
+        return `
+          <span class="breakeven-label">매입가 ${fmtNativePrice(holding.avgPrice, holding.currency)}/돈 대비 <strong>수익 구간</strong></span>
+          <span class="breakeven-val txt-up">여유폭 ${fmtPct(totalPnlPct, true)}</span>
+        `;
+      }
+      if (!breakevenCoin || breakevenCoin <= 0) {
+        return `
+          <span class="breakeven-label">매입가 ${fmtNativePrice(holding.avgPrice, holding.currency)}/돈</span>
+          <span class="breakeven-val">손익분기 계산 중</span>
+        `;
+      }
+      return `
+        <span class="breakeven-label">매입가 <strong>${fmtNativePrice(holding.avgPrice, holding.currency)}/돈</strong> 본전 국제 금가</span>
+        <span class="breakeven-val txt-up">${fmtCoinPrice('GOLD', breakevenCoin)}/oz <small>(현재 대비 ${fmtPct(breakevenNeededCoinPct, true)})</small></span>
+      `;
+    }
     if (totalPnlNative >= 0) {
       return `
         <span class="breakeven-label">평단 ${fmtNativePrice(holding.avgPrice, holding.currency)} 대비 현재 <strong>수익 구간</strong></span>
@@ -1057,6 +1324,7 @@
   function buildStockCardHtml(item) {
     const h = item.holding;
     const isExpanded = state.expandedId === h.id;
+    const isGold = h.group === 'gold';
     const lp = linkPillMeta(item);
 
     // Primary & secondary display matching Toss ("평가금" vs "현재가")
@@ -1071,12 +1339,77 @@
     const secondaryText =
       state.displayMode === 'price'
         ? `주말 ${fmtPct(item.estRetPct, true)}`
-        : `${fmtDisplayMoney(item.totalPnlUsd, item.totalPnlKrw, true)} (${fmtPct(itemPnlPct, true)})`;
+        : item.hasCostBasis
+          ? `${fmtDisplayMoney(item.totalPnlUsd, item.totalPnlKrw, true)} (${fmtPct(itemPnlPct, true)})`
+          : `주말 ${fmtDisplayMoney(item.wkDiffUsd, item.wkDiffKrw, true)} (${fmtPct(item.estRetPct, true)})`;
 
-    const secondaryDir = state.displayMode === 'price' ? dirClass(item.estRetPct) : dirClass(itemPnlVal);
+    const secondaryDir =
+      state.displayMode === 'price'
+        ? dirClass(item.estRetPct)
+        : item.hasCostBasis
+          ? dirClass(itemPnlVal)
+          : dirClass(item.wkDiffKrw);
 
     const wkBadge = `${fmtNativePrice(h.closePrice, h.currency)} → ${fmtNativePrice(item.estPrice, h.currency)}`;
     const wkPctStr = fmtPct(item.estRetPct, true);
+
+    const drawerHtml = isExpanded ? (
+      isGold ? `
+        <div class="stock-drawer">
+          <div class="breakeven-box" data-role="breakeven">${buildBreakevenHtml(item)}</div>
+          <div class="drawer-grid">
+            <div class="drawer-field">
+              <label>보유 중량 (돈)</label>
+              <input type="number" step="any" data-edit="shares" data-id="${h.id}" value="${h.shares}" />
+            </div>
+            <div class="drawer-field">
+              <label>1돈 매입가 (원, 선택)</label>
+              <input type="number" step="any" data-edit="avgPrice" data-id="${h.id}" placeholder="미입력" value="${h.avgPrice > 0 ? h.avgPrice : ''}" />
+            </div>
+            <div class="drawer-field">
+              <label>금요일 KRX 1돈 종가 (원)</label>
+              <input type="number" step="any" data-edit="closePrice" data-id="${h.id}" value="${h.closePrice}" />
+            </div>
+          </div>
+          <div class="beta-slider-row">
+            <span>국내 시세 보정</span>
+            <input type="range" min="-10" max="15" step="0.5" value="${(h.goldPremiumPct || 0).toFixed(1)}" data-edit="goldPremiumPct" data-id="${h.id}" class="styled-range gold-range" />
+            <strong data-role="betaval" style="min-width:48px;text-align:right">${((h.goldPremiumPct || 0) > 0 ? '+' : '') + (h.goldPremiumPct || 0).toFixed(1)}%</strong>
+          </div>
+          <div class="drawer-actions">
+            <span class="drawer-meta" data-role="drawermeta">금요일 종가 대비: ${fmtDisplayMoney(item.wkDiffUsd, item.wkDiffKrw, true)} · 총 ${Number((h.shares * GRAMS_PER_DON).toFixed(2)).toLocaleString('ko-KR')}g${item.hasCostBasis ? ` · 매입원금 ${fmtDisplayMoney(item.costUsd, item.costKrw)}` : ''}</span>
+            <button type="button" class="danger-btn" data-delete-id="${h.id}">삭제</button>
+          </div>
+        </div>
+      ` : `
+        <div class="stock-drawer">
+          <div class="breakeven-box" data-role="breakeven">${buildBreakevenHtml(item)}</div>
+          <div class="drawer-grid">
+            <div class="drawer-field">
+              <label>보유 수량 (주)</label>
+              <input type="number" step="any" data-edit="shares" data-id="${h.id}" value="${h.shares}" />
+            </div>
+            <div class="drawer-field">
+              <label>내 평단가 (${h.currency})</label>
+              <input type="number" step="any" data-edit="avgPrice" data-id="${h.id}" value="${h.avgPrice}" />
+            </div>
+            <div class="drawer-field">
+              <label>금요일 종가 (${h.currency})</label>
+              <input type="number" step="any" data-edit="closePrice" data-id="${h.id}" value="${h.closePrice}" />
+            </div>
+          </div>
+          <div class="beta-slider-row">
+            <span>${h.coin} 민감도</span>
+            <input type="range" min="0" max="3" step="0.05" value="${item.beta.toFixed(2)}" data-edit="customBeta" data-id="${h.id}" class="styled-range" />
+            <strong data-role="betaval" style="min-width:44px;text-align:right">${item.beta.toFixed(2)}x</strong>
+          </div>
+          <div class="drawer-actions">
+            <span class="drawer-meta" data-role="drawermeta">금요일 종가 기준 주말 변동: ${fmtDisplayMoney(item.wkDiffUsd, item.wkDiffKrw, true)} · 원금 ${fmtDisplayMoney(item.costUsd, item.costKrw)}</span>
+            <button type="button" class="danger-btn" data-delete-id="${h.id}">삭제</button>
+          </div>
+        </div>
+      `
+    ) : '';
 
     return `
       <article class="stock-item ${isExpanded ? 'expanded' : ''}" data-id="${h.id}">
@@ -1088,7 +1421,7 @@
               <span class="link-pill ${lp.cls}" data-role="linkpill">${lp.text}</span>
             </div>
             <div class="stock-sub-line">
-              <span>${fmtShares(h.shares)}</span>
+              <span data-role="shares">${fmtShares(h.shares, h.unit || '주')}</span>
               <span>·</span>
               <span data-role="pricearrow">${wkBadge}</span>
               <span class="wk-tag ${dirClass(item.estRetPct)}" data-role="wkpct">${wkPctStr}</span>
@@ -1099,34 +1432,7 @@
             <div class="stock-secondary ${secondaryDir}" data-role="secondary">${secondaryText}</div>
           </div>
         </div>
-        ${isExpanded ? `
-          <div class="stock-drawer">
-            <div class="breakeven-box" data-role="breakeven">${buildBreakevenHtml(item)}</div>
-            <div class="drawer-grid">
-              <div class="drawer-field">
-                <label>보유 수량 (주)</label>
-                <input type="number" step="any" data-edit="shares" data-id="${h.id}" value="${h.shares}" />
-              </div>
-              <div class="drawer-field">
-                <label>내 평단가 (${h.currency})</label>
-                <input type="number" step="any" data-edit="avgPrice" data-id="${h.id}" value="${h.avgPrice}" />
-              </div>
-              <div class="drawer-field">
-                <label>금요일 종가 (${h.currency})</label>
-                <input type="number" step="any" data-edit="closePrice" data-id="${h.id}" value="${h.closePrice}" />
-              </div>
-            </div>
-            <div class="beta-slider-row">
-              <span>${h.coin} 민감도</span>
-              <input type="range" min="0" max="3" step="0.05" value="${item.beta.toFixed(2)}" data-edit="customBeta" data-id="${h.id}" class="styled-range" />
-              <strong data-role="betaval" style="min-width:44px;text-align:right">${item.beta.toFixed(2)}x</strong>
-            </div>
-            <div class="drawer-actions">
-              <span class="drawer-meta" data-role="drawermeta">금요일 종가 기준 주말 변동: ${fmtDisplayMoney(item.wkDiffUsd, item.wkDiffKrw, true)} · 원금 ${fmtDisplayMoney(item.costUsd, item.costKrw)}</span>
-              <button type="button" class="danger-btn" data-delete-id="${h.id}">삭제</button>
-            </div>
-          </div>
-        ` : ''}
+        ${drawerHtml}
       </article>
     `;
   }
@@ -1142,6 +1448,7 @@
         { key: 'crypto', label: '코인 직결 ETF · 실시간 초정밀 연동' },
         { key: 'us_equity', label: '해외주식 · 반도체 / 지수 / 테크' },
         { key: 'kr_equity', label: '국내주식 · 삼성전자 / SK하이닉스' },
+        { key: 'gold', label: '실물 안전자산 · 순금 24K (국제 금시세 24h 연동)' },
       ];
       for (const g of groups) {
         const subset = p.items.filter((x) => x.holding.group === g.key);
@@ -1189,6 +1496,11 @@
         lpEl.className = `link-pill ${lp.cls}`;
       }
 
+      const sharesEl = card.querySelector('[data-role="shares"]');
+      if (sharesEl) {
+        sharesEl.textContent = fmtShares(h.shares, h.unit || '주');
+      }
+
       const arrowEl = card.querySelector('[data-role="pricearrow"]');
       if (arrowEl) {
         arrowEl.textContent = `${fmtNativePrice(h.closePrice, h.currency)} → ${fmtNativePrice(item.estPrice, h.currency)}`;
@@ -1215,24 +1527,43 @@
         secondaryEl.textContent =
           state.displayMode === 'price'
             ? `주말 ${fmtPct(item.estRetPct, true)}`
-            : `${fmtDisplayMoney(item.totalPnlUsd, item.totalPnlKrw, true)} (${fmtPct(itemPnlPct, true)})`;
-        secondaryEl.className = `stock-secondary ${state.displayMode === 'price' ? dirClass(item.estRetPct) : dirClass(itemPnlVal)}`;
+            : item.hasCostBasis
+              ? `${fmtDisplayMoney(item.totalPnlUsd, item.totalPnlKrw, true)} (${fmtPct(itemPnlPct, true)})`
+              : `주말 ${fmtDisplayMoney(item.wkDiffUsd, item.wkDiffKrw, true)} (${fmtPct(item.estRetPct, true)})`;
+        secondaryEl.className = `stock-secondary ${
+          state.displayMode === 'price'
+            ? dirClass(item.estRetPct)
+            : item.hasCostBasis
+              ? dirClass(itemPnlVal)
+              : dirClass(item.wkDiffKrw)
+        }`;
       }
 
       const beEl = card.querySelector('[data-role="breakeven"]');
       if (beEl) beEl.innerHTML = buildBreakevenHtml(item);
 
       const bvEl = card.querySelector('[data-role="betaval"]');
-      if (bvEl) bvEl.textContent = `${item.beta.toFixed(2)}x`;
+      if (bvEl) {
+        if (h.group === 'gold') {
+          const prem = h.goldPremiumPct || 0;
+          bvEl.textContent = `${prem > 0 ? '+' : ''}${prem.toFixed(1)}%`;
+        } else {
+          bvEl.textContent = `${item.beta.toFixed(2)}x`;
+        }
+      }
 
       const dmEl = card.querySelector('[data-role="drawermeta"]');
       if (dmEl) {
-        dmEl.textContent = `금요일 종가 기준 주말 변동: ${fmtDisplayMoney(item.wkDiffUsd, item.wkDiffKrw, true)} · 원금 ${fmtDisplayMoney(item.costUsd, item.costKrw)}`;
+        if (h.group === 'gold') {
+          dmEl.textContent = `금요일 종가 대비: ${fmtDisplayMoney(item.wkDiffUsd, item.wkDiffKrw, true)} · 총 ${Number((h.shares * GRAMS_PER_DON).toFixed(2)).toLocaleString('ko-KR')}g${item.hasCostBasis ? ` · 매입원금 ${fmtDisplayMoney(item.costUsd, item.costKrw)}` : ''}`;
+        } else {
+          dmEl.textContent = `금요일 종가 기준 주말 변동: ${fmtDisplayMoney(item.wkDiffUsd, item.wkDiffKrw, true)} · 원금 ${fmtDisplayMoney(item.costUsd, item.costKrw)}`;
+        }
       }
     }
 
     // Patch group headers
-    for (const key of ['crypto', 'us_equity', 'kr_equity']) {
+    for (const key of ['crypto', 'us_equity', 'kr_equity', 'gold']) {
       const el = listEl.querySelector(`[data-group-delta="${key}"]`);
       if (!el) continue;
       const subset = p.items.filter((x) => x.holding.group === key);
@@ -1257,8 +1588,11 @@
 
     // Show last 36 hours (covers Friday afternoon KST -> US close -> live weekend)
     const slice = kl.slice(-36);
-    const benchPrice = getBenchmarkCoinPrice(coin, 'us_equity');
-    const benchMs = state.benchmarkMode === 'us_after' ? state.benchTimestamps.usAfter : state.benchTimestamps.usRegular;
+    const isGold = coin === 'GOLD';
+    const benchPrice = getBenchmarkCoinPrice(coin, isGold ? 'gold' : 'us_equity');
+    const benchMs = isGold
+      ? state.benchTimestamps.krClose
+      : (state.benchmarkMode === 'us_after' ? state.benchTimestamps.usAfter : state.benchTimestamps.usRegular);
     const activePrice = getActiveCoinPrice(coin);
 
     const values = slice.map((d) => d.close);
@@ -1327,10 +1661,10 @@
         <line x1="${padL}" y1="${benchY.toFixed(1)}" x2="${padL + plotW}" y2="${benchY.toFixed(1)}" stroke="var(--text-3)" stroke-width="1" stroke-dasharray="3 3" opacity="0.65" />
         <text x="${padL + plotW + 4}" y="${(benchY + 3).toFixed(1)}" fill="var(--text-3)" font-size="9.5" font-weight="600">${fmtCoinPrice(coin, benchPrice)}</text>
 
-        <!-- Vertical US close marker -->
+        <!-- Vertical market close marker -->
         ${closeX >= padL ? `
           <line x1="${closeX.toFixed(1)}" y1="${padT}" x2="${closeX.toFixed(1)}" y2="${padT + plotH}" stroke="var(--text-3)" stroke-width="1" stroke-dasharray="2 3" opacity="0.5" />
-          <text x="${Math.min(padL + plotW - 36, Math.max(padL + 2, closeX - 18)).toFixed(1)}" y="${padT - 4}" fill="var(--text-3)" font-size="9" font-weight="600">미장 마감</text>
+          <text x="${Math.min(padL + plotW - 36, Math.max(padL + 2, closeX - 18)).toFixed(1)}" y="${padT - 4}" fill="var(--text-3)" font-size="9" font-weight="600">${isGold ? 'KRX 마감' : '미장 마감'}</text>
         ` : ''}
 
         <!-- Price area & line -->
@@ -1349,10 +1683,15 @@
       </svg>
     `;
 
-    document.getElementById('chartFooter').innerHTML = `
-      <span>기준선: ${closeTimeStr} (${fmtCoinPrice(coin, benchPrice)})</span>
-      <span class="${dirClass(lastVal - benchPrice)}" style="font-weight:700">${fmtPct(((lastVal - benchPrice) / (benchPrice || 1)) * 100, true)}</span>
-    `;
+    document.getElementById('chartFooter').innerHTML = isGold
+      ? `
+        <span>기준선: ${closeTimeStr} (${fmtCoinPrice('GOLD', benchPrice)}/oz · 1돈 ${fmtKrw(benchPrice * state.fxRate * DON_IN_TROY_OZ)})</span>
+        <span class="${dirClass(lastVal - benchPrice)}" style="font-weight:700">${fmtPct(((lastVal - benchPrice) / (benchPrice || 1)) * 100, true)}</span>
+      `
+      : `
+        <span>기준선: ${closeTimeStr} (${fmtCoinPrice(coin, benchPrice)})</span>
+        <span class="${dirClass(lastVal - benchPrice)}" style="font-weight:700">${fmtPct(((lastVal - benchPrice) / (benchPrice || 1)) * 100, true)}</span>
+      `;
   }
 
   function updateBenchmarkHint() {
@@ -1381,29 +1720,36 @@
 
   // ---------- Simulator Logic ----------
   function syncSimControlsFromState() {
-    for (const coin of ['BTC', 'ETH', 'SOL']) {
-      const base = getBenchmarkCoinPrice(coin, 'us_equity') || state.coins[coin].live || 1;
+    for (const coin of BENCH_COINS) {
+      const base = getBenchmarkCoinPrice(coin, coin === 'GOLD' ? 'gold' : 'us_equity') || state.coins[coin].live || 1;
       const simVal = state.simPrices[coin] || state.coins[coin].live || base;
       const pct = ((simVal - base) / base) * 100;
 
       const input = document.getElementById(`simInput${coin}`);
       const range = document.getElementById(`simRange${coin}`);
       const pctEl = document.getElementById(`simPct${coin}`);
+      if (!input || !range || !pctEl) continue;
 
       if (document.activeElement !== input) {
-        input.value = coin === 'BTC' ? Math.round(simVal) : Number(simVal.toFixed(2));
+        input.value = coin === 'BTC' || coin === 'GOLD' ? Math.round(simVal) : Number(simVal.toFixed(2));
       }
       range.value = Math.max(Number(range.min), Math.min(Number(range.max), pct)).toFixed(1);
       pctEl.textContent = fmtPct(pct, true);
       pctEl.className = `sim-pct ${dirClass(pct)}`;
     }
+    const goldHint = document.getElementById('simGoldDonHint');
+    if (goldHint) {
+      const simOz = state.simPrices.GOLD || state.coins.GOLD.live || 0;
+      const donKrw = simOz * state.fxRate * DON_IN_TROY_OZ;
+      goldHint.textContent = donKrw > 0 ? `1돈 환산 ${fmtKrw(donKrw)}` : '1돈 환산 --';
+    }
   }
 
   function applySimPct(coin, pct) {
-    const base = getBenchmarkCoinPrice(coin, 'us_equity') || state.coins[coin].live || 1;
+    const base = getBenchmarkCoinPrice(coin, coin === 'GOLD' ? 'gold' : 'us_equity') || state.coins[coin].live || 1;
     state.simPrices[coin] = Math.max(0.01, base * (1 + pct / 100));
 
-    // If linked and user moved BTC, move ETH (1.15x) & SOL (1.25x) proportionally
+    // If linked and user moved BTC, move ETH (1.15x) & SOL (1.25x) proportionally (never GOLD)
     const linked = document.getElementById('simLinkCoins').checked;
     if (coin === 'BTC' && linked) {
       const baseEth = getBenchmarkCoinPrice('ETH', 'us_equity') || state.coins.ETH.live || 1;
@@ -1554,7 +1900,7 @@
         const badge = document.getElementById('liveBadge');
         const badgeText = document.getElementById('liveBadgeText');
         if (state.appMode === 'sim') {
-          for (const coin of ['BTC', 'ETH', 'SOL']) {
+          for (const coin of BENCH_COINS) {
             state.simPrices[coin] = state.coins[coin].live || state.coins[coin].usRegular;
           }
           syncSimControlsFromState();
@@ -1584,9 +1930,9 @@
     document.querySelectorAll('[data-regime]').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.regime = btn.dataset.regime;
-        // Clear custom overrides on non-crypto when switching regime presets
+        // Clear custom overrides on non-crypto equity when switching regime presets
         state.holdings.forEach((h) => {
-          if (h.group !== 'crypto') h.customBeta = null;
+          if (h.group !== 'crypto' && h.group !== 'gold') h.customBeta = null;
         });
         saveState();
         applyStaticUiControls();
@@ -1595,15 +1941,19 @@
     });
 
     // Simulator sliders & direct inputs
-    for (const coin of ['BTC', 'ETH', 'SOL']) {
-      document.getElementById(`simRange${coin}`).addEventListener('input', (e) => {
+    for (const coin of BENCH_COINS) {
+      const rangeEl = document.getElementById(`simRange${coin}`);
+      const inputEl = document.getElementById(`simInput${coin}`);
+      if (!rangeEl || !inputEl) continue;
+
+      rangeEl.addEventListener('input', (e) => {
         applySimPct(coin, parseFloat(e.target.value) || 0);
       });
 
-      document.getElementById(`simInput${coin}`).addEventListener('input', (e) => {
+      inputEl.addEventListener('input', (e) => {
         const val = parseFloat(e.target.value);
         if (!Number.isFinite(val) || val <= 0) return;
-        const base = getBenchmarkCoinPrice(coin, 'us_equity') || 1;
+        const base = getBenchmarkCoinPrice(coin, coin === 'GOLD' ? 'gold' : 'us_equity') || 1;
         state.simPrices[coin] = val;
         const pct = ((val - base) / base) * 100;
         const linked = document.getElementById('simLinkCoins').checked;
@@ -1627,7 +1977,7 @@
     });
 
     document.getElementById('simResetToLiveBtn').addEventListener('click', () => {
-      for (const coin of ['BTC', 'ETH', 'SOL']) {
+      for (const coin of BENCH_COINS) {
         state.simPrices[coin] = state.coins[coin].live || state.coins[coin].usRegular;
       }
       syncSimControlsFromState();
@@ -1696,7 +2046,23 @@
       const h = state.holdings.find((x) => x.id === id);
       if (!h) return;
 
+      if (field === 'avgPrice' && h.group === 'gold' && e.target.value.trim() === '') {
+        h.avgPrice = 0;
+        h.costKrwOverride = null;
+        saveState();
+        updateLiveNumbers();
+        return;
+      }
+
       const val = parseFloat(e.target.value);
+      if (field === 'goldPremiumPct') {
+        if (!Number.isFinite(val) || val < -20 || val > 30) return;
+        h.goldPremiumPct = val;
+        saveState();
+        updateLiveNumbers();
+        return;
+      }
+
       if (!Number.isFinite(val) || val < 0) return;
 
       if (field === 'customBeta') {
@@ -1724,6 +2090,7 @@
       state.cash = { ...DEFAULT_CASH };
       state.fxManual = false;
       state.expandedId = null;
+      state.goldMigrated = true;
       saveState();
       applyStaticUiControls();
       fetchFxRate();
@@ -1759,23 +2126,26 @@
         return;
       }
 
-      const badgeMap = { crypto: 'badge-btc2', us_equity: 'badge-koru', kr_equity: 'badge-ss' };
+      const badgeMap = { crypto: 'badge-btc2', us_equity: 'badge-koru', kr_equity: 'badge-ss', gold: 'badge-gold' };
+      const isGold = group === 'gold';
       state.holdings.push({
         id: `custom_${Date.now()}`,
         symbol,
         name,
-        subtitle: symbol,
+        subtitle: isGold ? '실물 금 · 1돈(3.75g)' : symbol,
         group,
         currency,
+        unit: isGold ? '돈' : '주',
         shares,
         closePrice,
         avgPrice,
-        coin,
-        badgeText: name.slice(0, 2),
+        coin: isGold ? 'GOLD' : coin,
+        badgeText: isGold ? '금' : name.slice(0, 2),
         badgeClass: badgeMap[group] || 'badge-def',
         conservativeBeta: Number.isFinite(beta) ? beta : 1.0,
         empiricalBeta: Number.isFinite(beta) ? beta : 1.0,
         customBeta: null,
+        goldPremiumPct: 0,
       });
 
       saveState();

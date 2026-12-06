@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-05T07:12:42Z",
-  "updatedKst": "12/05 16:12 KST",
+  "updatedAt": "2026-12-06T12:20:00Z",
+  "updatedKst": "12/06 21:20 KST",
   "fxRate": 1322.7,
   "quotes": {
     "BITO": {
@@ -46,6 +46,15 @@
     "005930.KS": {
       "price": 190900,
       "source": "naver"
+    },
+    "KRX_GOLD_DON": {
+      "price": 581588,
+      "pricePerGram": 155090,
+      "source": "naver_krx"
+    },
+    "GC=F": {
+      "price": 3783.3,
+      "source": "yahoo"
     }
   }
 }

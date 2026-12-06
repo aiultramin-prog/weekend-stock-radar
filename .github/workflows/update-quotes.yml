@@ -50,7 +50,7 @@ jobs:
                   return json.loads(resp.read().decode("utf-8"))
 
           def fetch_yahoo_price(symbol):
-              enc = urllib.parse.quote(symbol)
+              enc = urllib.parse.quote(symbol, safe="=")
               for host in ("query1.finance.yahoo.com", "query2.finance.yahoo.com"):
                   try:
                       data = fetch_json(f"https://{host}/v8/finance/chart/{enc}?range=5d&interval=1d")
@@ -83,6 +83,20 @@ jobs:
                   pass
               return None
 
+          def fetch_naver_krx_gold():
+              try:
+                  data = fetch_json("https://api.stock.naver.com/marketindex/metals/M04020000")
+                  price_per_g = parse_krw(data.get("closePrice"))
+                  if price_per_g:
+                      return {
+                          "price": int(round(price_per_g * 3.75)),
+                          "pricePerGram": price_per_g,
+                          "source": "naver_krx",
+                      }
+              except Exception:
+                  pass
+              return None
+
           for sym in US_TICKERS:
               p = fetch_yahoo_price(sym)
               if p is not None:
@@ -98,6 +112,14 @@ jobs:
                       src = "yahoo"
               if p is not None:
                   quotes[sym] = {"price": p, "source": src}
+
+          krx_gold = fetch_naver_krx_gold()
+          if krx_gold:
+              quotes["KRX_GOLD_DON"] = krx_gold
+
+          gc_f = fetch_yahoo_price("GC=F")
+          if gc_f is not None:
+              quotes["GC=F"] = {"price": round(gc_f, 2), "source": "yahoo"}
 
           fx = fetch_yahoo_price("KRW=X") or existing.get("fxRate", 1321.0)
           now_utc = datetime.now(timezone.utc)

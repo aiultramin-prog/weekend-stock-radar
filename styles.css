@@ -25,6 +25,7 @@
   --btc: #f7931a;
   --eth: #627eea;
   --sol: #14f195;
+  --gold: #f5b731;
 
   --radius-lg: 20px;
   --radius-md: 14px;
@@ -49,6 +50,7 @@
   --up-bg: rgba(229, 57, 69, 0.09);
   --down: #2173eb;
   --down-bg: rgba(33, 115, 235, 0.09);
+  --gold: #d98200;
   --shadow: 0 6px 24px rgba(17, 24, 39, 0.06);
 }
 
@@ -229,7 +231,7 @@ button, input, select {
 /* Live Crypto Strip */
 .crypto-strip {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
   margin-bottom: 16px;
 }
@@ -283,6 +285,12 @@ button, input, select {
 .coin-tag.btc { background: rgba(247, 147, 26, 0.18); color: #f7931a; }
 .coin-tag.eth { background: rgba(98, 126, 234, 0.18); color: #7e97ff; }
 .coin-tag.sol { background: rgba(20, 241, 149, 0.15); color: #10c982; }
+.coin-tag.gold { background: rgba(245, 183, 49, 0.18); color: #f5b731; }
+
+[data-theme="light"] .coin-tag.gold {
+  background: rgba(217, 130, 0, 0.14);
+  color: #b45309;
+}
 
 .coin-name {
   font-size: 0.82rem;
@@ -439,13 +447,19 @@ button, input, select {
 
 /* Group Split */
 .group-split {
-  display: grid;
-  grid-template-columns: 1fr 1px 1fr;
-  gap: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
   padding: 12px;
   border-radius: var(--radius-md);
   background: var(--bg-soft);
   margin-bottom: 12px;
+}
+
+.split-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1px 1fr;
+  gap: 12px;
 }
 
 .split-divider {
@@ -462,7 +476,7 @@ button, input, select {
   flex-wrap: wrap;
 }
 
-.dot-crypto, .dot-equity {
+.dot-crypto, .dot-equity, .dot-gold {
   width: 7px;
   height: 7px;
   border-radius: 50%;
@@ -470,6 +484,29 @@ button, input, select {
 
 .dot-crypto { background: var(--btc); }
 .dot-equity { background: var(--accent); }
+.dot-gold { background: var(--gold); }
+
+.split-gold-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.split-gold-nums {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.split-gold-nums strong {
+  font-size: 0.94rem;
+}
 
 .split-tag {
   font-size: 0.66rem;
@@ -729,6 +766,13 @@ button, input, select {
 .btc-range { accent-color: var(--btc); }
 .eth-range { accent-color: var(--eth); }
 .sol-range { accent-color: #10c982; }
+.gold-range { accent-color: var(--gold); }
+
+.sim-gold-hint {
+  font-size: 0.72rem;
+  color: var(--text-3);
+  text-align: right;
+}
 
 .quick-pcts {
   display: grid;
@@ -938,6 +982,7 @@ button, input, select {
 .badge-tsla { background: linear-gradient(135deg, #e11d48, #be123c); }
 .badge-ss   { background: linear-gradient(135deg, #1d4ed8, #1e40af); font-size: 0.68rem; }
 .badge-sk   { background: linear-gradient(135deg, #ea002c, #f47725); font-size: 0.72rem; }
+.badge-gold { background: linear-gradient(135deg, #f59e0b, #b45309); }
 .badge-def  { background: linear-gradient(135deg, #475569, #334155); }
 
 .stock-main {
@@ -980,6 +1025,16 @@ button, input, select {
 .link-pill.direct-sol {
   border-color: rgba(20, 241, 149, 0.35);
   color: #10c982;
+}
+
+.link-pill.direct-gold {
+  border-color: rgba(245, 183, 49, 0.42);
+  color: #f5b731;
+}
+
+[data-theme="light"] .link-pill.direct-gold {
+  border-color: rgba(180, 83, 9, 0.35);
+  color: #b45309;
 }
 
 .stock-sub-line {
@@ -1264,6 +1319,9 @@ button, input, select {
 
 /* Responsive */
 @media (max-width: 940px) {
+  .crypto-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .main-grid {
     grid-template-columns: 1fr;
   }
