@@ -1,15 +1,15 @@
-name: Update Friday Closing Quotes
+name: Update Closing Quotes
 
 on:
   schedule:
-    # Friday 16:10 KST (KRX regular close)
-    - cron: '10 7 * * 5'
-    # Friday 20:15 KST (KRX NXT after-hours close)
-    - cron: '15 11 * * 5'
-    # Saturday 05:15 KST (US EDT regular close)
-    - cron: '15 20 * * 5'
-    # Saturday 06:15 KST (US EST regular close)
-    - cron: '15 21 * * 5'
+    # Mon-Fri 16:10 KST (KRX regular close)
+    - cron: '10 7 * * 1-5'
+    # Mon-Fri 20:15 KST (KRX NXT after-hours close)
+    - cron: '15 11 * * 1-5'
+    # Tue-Sat 05:15 KST (US EDT regular close, Mon-Fri 20:15 UTC)
+    - cron: '15 20 * * 1-5'
+    # Tue-Sat 06:15 KST (US EST regular close, Mon-Fri 21:15 UTC)
+    - cron: '15 21 * * 1-5'
   workflow_dispatch:
 
 permissions:
@@ -49,15 +49,18 @@ jobs:
               with urllib.request.urlopen(req, timeout=12) as resp:
                   return json.loads(resp.read().decode("utf-8"))
 
-          def fetch_yahoo_price(symbol):
-              enc = urllib.parse.quote(symbol, safe="=")
+          def fetch_yahoo_meta(symbol):
+              enc = urllib.parse.quote(symbol)
               for host in ("query1.finance.yahoo.com", "query2.finance.yahoo.com"):
                   try:
                       data = fetch_json(f"https://{host}/v8/finance/chart/{enc}?range=5d&interval=1d")
                       meta = data["chart"]["result"][0]["meta"]
                       price = meta.get("regularMarketPrice")
                       if price is not None and float(price) > 0:
-                          return float(price)
+                          return {
+                              "price": float(price),
+                              "marketTime": int(meta.get("regularMarketTime") or 0),
+                          }
                   except Exception:
                       continue
               return None
@@ -83,51 +86,42 @@ jobs:
                   pass
               return None
 
-          def fetch_naver_krx_gold():
-              try:
-                  data = fetch_json("https://api.stock.naver.com/marketindex/metals/M04020000")
-                  price_per_g = parse_krw(data.get("closePrice"))
-                  if price_per_g:
-                      return {
-                          "price": int(round(price_per_g * 3.75)),
-                          "pricePerGram": price_per_g,
-                          "source": "naver_krx",
-                      }
-              except Exception:
-                  pass
-              return None
-
+          us_market_times = []
           for sym in US_TICKERS:
-              p = fetch_yahoo_price(sym)
-              if p is not None:
-                  quotes[sym] = {"price": round(p, 4), "source": "yahoo"}
+              res = fetch_yahoo_meta(sym)
+              if res is not None:
+                  quotes[sym] = {
+                      "price": round(res["price"], 4),
+                      "marketTime": res["marketTime"],
+                      "source": "yahoo",
+                  }
+                  if res["marketTime"] > 0:
+                      us_market_times.append(res["marketTime"])
 
           for sym, code in KR_TICKERS.items():
               p = fetch_naver_kr_price(code)
               src = "naver"
+              mt = 0
               if p is None:
-                  yp = fetch_yahoo_price(sym)
-                  if yp is not None:
-                      p = int(round(yp))
+                  ym = fetch_yahoo_meta(sym)
+                  if ym is not None:
+                      p = int(round(ym["price"]))
+                      mt = ym["marketTime"]
                       src = "yahoo"
               if p is not None:
-                  quotes[sym] = {"price": p, "source": src}
+                  quotes[sym] = {"price": p, "marketTime": mt, "source": src}
 
-          krx_gold = fetch_naver_krx_gold()
-          if krx_gold:
-              quotes["KRX_GOLD_DON"] = krx_gold
+          fx_res = fetch_yahoo_meta("KRW=X")
+          fx = fx_res["price"] if fx_res else existing.get("fxRate", 1321.0)
+          us_close_ts = max(us_market_times) if us_market_times else existing.get("usCloseTimeSec", 0)
 
-          gc_f = fetch_yahoo_price("GC=F")
-          if gc_f is not None:
-              quotes["GC=F"] = {"price": round(gc_f, 2), "source": "yahoo"}
-
-          fx = fetch_yahoo_price("KRW=X") or existing.get("fxRate", 1321.0)
           now_utc = datetime.now(timezone.utc)
           now_kst = now_utc.astimezone(timezone(timedelta(hours=9)))
 
           out = {
               "updatedAt": now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
               "updatedKst": now_kst.strftime("%m/%d %H:%M KST"),
+              "usCloseTimeSec": us_close_ts,
               "fxRate": round(float(fx), 2),
               "quotes": quotes,
           }
@@ -147,7 +141,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "No changes to quotes.json"
           else
-            git commit -m "chore: auto-update Friday closing quotes"
+            git commit -m "chore: auto-update daily closing quotes"
             git push
           fi
 
