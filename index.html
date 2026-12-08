@@ -104,19 +104,6 @@
           <span id="kimpSOL" class="kimp-badge" hidden></span>
         </div>
       </div>
-
-      <div class="crypto-card" data-coin="GOLD" id="coinCardGOLD">
-        <div class="crypto-head">
-          <span class="coin-tag gold">GOLD</span>
-          <span class="coin-name" id="coinNameGOLD">순금 1돈</span>
-          <span class="coin-chg flat" id="chgGOLD">0.00%</span>
-        </div>
-        <div class="crypto-price" id="priceGOLD">--</div>
-        <div class="crypto-meta">
-          <span id="baseLabelGOLD">국제 --/oz</span>
-          <span id="kimpGOLD" class="kimp-badge" hidden></span>
-        </div>
-      </div>
     </section>
 
     <!-- Main 2-Column Workspace on Desktop, Single Column on Mobile -->
@@ -128,11 +115,11 @@
           <div class="hero-top">
             <div>
               <div class="hero-kicker-row">
-                <span class="hero-kicker" id="heroKicker">내 투자 · 순금 주말 예상</span>
+                <span class="hero-kicker">내 투자 주말 예상</span>
                 <span class="sim-banner-pill" id="simModePill" hidden>시뮬레이션 중</span>
               </div>
               <div class="hero-total" id="heroTotalValue">--</div>
-              <div class="hero-close-ref" id="heroCloseRef">토스 금요일 종가 기준 --</div>
+              <div class="hero-close-ref" id="heroCloseRef">직전 종가 기준 --</div>
             </div>
             <div class="fx-pill" id="fxDisplay" title="실시간 USD/KRW 환율 (클릭해 수정)">
               <span class="fx-label">환율</span>
@@ -142,51 +129,38 @@
 
           <div class="hero-pnl-grid">
             <div class="pnl-box">
-              <span class="pnl-label">금요일 종가 대비 (주말 변동)</span>
+              <span class="pnl-label">직전 종가 대비 (장외·주말 변동)</span>
               <strong class="pnl-value" id="heroWeekendDelta">--</strong>
             </div>
             <div class="pnl-box">
-              <span class="pnl-label" id="heroTotalPnlLabel">평단 대비 예상 총 손익</span>
+              <span class="pnl-label">평단 대비 예상 총 손익</span>
               <strong class="pnl-value" id="heroTotalPnl">--</strong>
             </div>
           </div>
 
           <!-- Group Breakdown Bar -->
           <div class="group-split">
-            <div class="split-row-2">
-              <div class="split-item">
-                <div class="split-head">
-                  <span class="dot-crypto"></span>
-                  <span id="splitCryptoLabel">코인 ETF (5종)</span>
-                  <span class="split-tag">직접 연동</span>
-                </div>
-                <div class="split-nums">
-                  <strong id="splitCryptoVal">--</strong>
-                  <span id="splitCryptoDelta" class="split-delta">--</span>
-                </div>
+            <div class="split-item">
+              <div class="split-head">
+                <span class="dot-crypto"></span>
+                <span>코인 ETF (5종)</span>
+                <span class="split-tag">직접 연동</span>
               </div>
-              <div class="split-divider"></div>
-              <div class="split-item">
-                <div class="split-head">
-                  <span class="dot-equity"></span>
-                  <span id="splitEquityLabel">반도체·국내·테크 (6종)</span>
-                  <span class="split-tag" id="equityModeTag">보수적 베타</span>
-                </div>
-                <div class="split-nums">
-                  <strong id="splitEquityVal">--</strong>
-                  <span id="splitEquityDelta" class="split-delta">--</span>
-                </div>
+              <div class="split-nums">
+                <strong id="splitCryptoVal">--</strong>
+                <span id="splitCryptoDelta" class="split-delta">--</span>
               </div>
             </div>
-            <div class="split-gold-row" id="splitGoldRow">
-              <div class="split-head" style="margin-bottom:0">
-                <span class="dot-gold"></span>
-                <span id="splitGoldLabel">순금 24K (45돈)</span>
-                <span class="split-tag">실시간 금시세</span>
+            <div class="split-divider"></div>
+            <div class="split-item">
+              <div class="split-head">
+                <span class="dot-equity"></span>
+                <span>반도체·국내·테크 (6종)</span>
+                <span class="split-tag" id="equityModeTag">보수적 베타</span>
               </div>
-              <div class="split-gold-nums">
-                <strong id="splitGoldVal">--</strong>
-                <span id="splitGoldDelta" class="split-delta">--</span>
+              <div class="split-nums">
+                <strong id="splitEquityVal">--</strong>
+                <span id="splitEquityDelta" class="split-delta">--</span>
               </div>
             </div>
           </div>
@@ -303,20 +277,6 @@
               </div>
               <input type="range" id="simRangeSOL" min="-45" max="75" step="0.5" value="0" class="styled-range sol-range" />
             </div>
-
-            <!-- GOLD Slider -->
-            <div class="sim-slider-block">
-              <div class="sim-slider-head">
-                <span class="coin-tag gold">GOLD</span>
-                <div class="sim-input-wrap">
-                  <span class="unit">$</span>
-                  <input type="number" id="simInputGOLD" step="10" />
-                </div>
-                <span class="sim-pct" id="simPctGOLD">0.0%</span>
-              </div>
-              <input type="range" id="simRangeGOLD" min="-30" max="40" step="0.5" value="0" class="styled-range gold-range" />
-              <div class="sim-gold-hint" id="simGoldDonHint">1돈 환산 --</div>
-            </div>
           </div>
         </section>
 
@@ -324,13 +284,12 @@
         <section class="card chart-card">
           <div class="chart-header">
             <div>
-              <h2 class="section-title">주말 시세 흐름 <span class="muted-small">(금요일 마감선 기준)</span></h2>
+              <h2 class="section-title">주말 코인 흐름 <span class="muted-small">(금요일 마감선 기준)</span></h2>
             </div>
             <div class="segmented-mini" id="chartCoinSelector">
               <button type="button" class="seg-btn active" data-chartcoin="BTC">BTC</button>
               <button type="button" class="seg-btn" data-chartcoin="ETH">ETH</button>
               <button type="button" class="seg-btn" data-chartcoin="SOL">SOL</button>
-              <button type="button" class="seg-btn" data-chartcoin="GOLD">GOLD</button>
             </div>
           </div>
           <div class="chart-canvas-wrap" id="chartContainer">
@@ -347,7 +306,7 @@
         <section class="card holdings-card">
           <div class="holdings-toolbar">
             <div class="toolbar-left">
-              <h2 class="section-title">보유 종목 <span class="count-badge" id="holdingCountBadge">12</span></h2>
+              <h2 class="section-title">보유 종목 <span class="count-badge" id="holdingCountBadge">11</span></h2>
               <select id="sortSelect" class="sort-select" aria-label="정렬 기준">
                 <option value="group">유형별 모아보기</option>
                 <option value="weekend_abs">주말 변동 큰 순</option>
@@ -375,8 +334,7 @@
 
           <div class="holdings-footer">
             <p class="disclaimer">
-              * 코인 직결 ETF(BITO·BITX·BITU·ETHU·SOLT)는 기초 코인의 마감 대비 등락률×레버리지로 추정하며, 선물 롤오버·괴리율에 따라 실제 시초가와 소폭 차이가 날 수 있습니다. 반도체·국내·테크주는 주말 코인 흐름 기반 베타 참고치입니다.<br />
-              * 순금 24K는 바이낸스 PAXG(실물 금 1온스 연동 토큰) 실시간 시세×환율을 1돈(3.75g)으로 환산해 총액에 합산하며, 금요일 종가는 KRX 국내 금 현물(M04020000) 기준입니다.
+              * 코인 직결 ETF(BITO·BITX·BITU·ETHU·SOLT)는 기초 코인의 마감 대비 등락률×레버리지로 추정하며, 선물 롤오버·괴리율에 따라 실제 시초가와 소폭 차이가 날 수 있습니다. 반도체·국내·테크주는 주말 코인 흐름 기반 베타 참고치입니다.
             </p>
             <div class="footer-actions">
               <button type="button" class="text-btn" id="reloadAutoQuotesBtn">최신 종가 자동 불러오기</button>
@@ -418,7 +376,6 @@
               <option value="crypto">코인 직결 ETF/주식</option>
               <option value="us_equity">해외주식</option>
               <option value="kr_equity">국내주식</option>
-              <option value="gold">실물 금 (순금 24K · 돈)</option>
             </select>
           </div>
           <div class="form-field">
@@ -427,7 +384,6 @@
               <option value="BTC">BTC (비트코인)</option>
               <option value="ETH">ETH (이더리움)</option>
               <option value="SOL">SOL (솔라나)</option>
-              <option value="GOLD">GOLD (국제 금 PAXG)</option>
             </select>
           </div>
           <div class="form-field">
