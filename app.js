@@ -801,10 +801,12 @@
   }
 
   function getActiveCoinPrice(coin) {
+    const c = state.coins[coin];
+    if (!c) return 0;
     if (state.appMode === 'sim') {
-      return state.simPrices[coin] || state.coins[coin].live || state.coins[coin].usRegular;
+      return state.simPrices[coin] || c.live || c.usRegular;
     }
-    return state.coins[coin].live || state.coins[coin].usRegular;
+    return c.live || c.usRegular;
   }
 
   function calcHolding(h) {
