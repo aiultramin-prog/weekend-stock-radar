@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-10T08:49:59Z",
-  "updatedKst": "12/10 17:49 KST",
+  "updatedAt": "2026-12-10T09:30:45Z",
+  "updatedKst": "12/10 18:30 KST",
   "usCloseTimeSec": 1796850001,
-  "fxRate": 1321.25,
+  "fxRate": 1320.92,
   "quotes": {
     "BITO": {
       "price": 13.29,
@@ -50,7 +50,7 @@
       "source": "yahoo"
     },
     "000660.KS": {
-      "price": 1252000,
+      "price": 1254000,
       "marketTime": 0,
       "source": "naver"
     },
