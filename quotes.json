@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-12T11:00:43Z",
-  "updatedKst": "12/12 20:00 KST",
+  "updatedAt": "2026-12-13T03:30:00Z",
+  "updatedKst": "12/13 12:30 KST",
   "usCloseTimeSec": 1797022801,
   "fxRate": 1323.7,
   "quotes": {
@@ -60,12 +60,12 @@
       "source": "naver"
     },
     "KRX_GOLD_DON": {
-      "price": 581588,
-      "pricePerGram": 155090,
+      "price": 588600,
+      "pricePerGram": 156960,
       "source": "naver_krx"
     },
     "GC=F": {
-      "price": 3783.3,
+      "price": 3743.7,
       "source": "yahoo"
     }
   }
