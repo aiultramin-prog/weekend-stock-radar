@@ -1,56 +1,56 @@
 {
-  "updatedAt": "2026-12-16T09:29:34Z",
-  "updatedKst": "12/16 18:29 KST",
-  "usCloseTimeSec": 1797368401,
-  "fxRate": 1357.78,
+  "updatedAt": "2026-12-16T17:54:05Z",
+  "updatedKst": "12/17 02:54 KST",
+  "usCloseTimeSec": 1797443641,
+  "fxRate": 1356.18,
   "quotes": {
     "BITO": {
-      "price": 12.02,
-      "marketTime": 1797368400,
+      "price": 11.33,
+      "marketTime": 1797443631,
       "source": "yahoo"
     },
     "BITX": {
-      "price": 5.27,
-      "marketTime": 1797368400,
+      "price": 4.664,
+      "marketTime": 1797443635,
       "source": "yahoo"
     },
     "BITU": {
-      "price": 4.07,
-      "marketTime": 1797368400,
+      "price": 3.61,
+      "marketTime": 1797443621,
       "source": "yahoo"
     },
     "ETHU": {
-      "price": 7.54,
-      "marketTime": 1797368400,
+      "price": 6.6,
+      "marketTime": 1797443641,
       "source": "yahoo"
     },
     "SOLT": {
-      "price": 15.14,
-      "marketTime": 1797368400,
+      "price": 13.73,
+      "marketTime": 1797443633,
       "source": "yahoo"
     },
     "SOXL": {
-      "price": 30.14,
-      "marketTime": 1797368401,
+      "price": 34.175,
+      "marketTime": 1797443641,
       "source": "yahoo"
     },
     "KORU": {
-      "price": 5.64,
-      "marketTime": 1797368400,
+      "price": 5.905,
+      "marketTime": 1797443624,
       "source": "yahoo"
     },
     "RAM": {
-      "price": 4.33,
-      "marketTime": 1797368400,
+      "price": 4.75,
+      "marketTime": 1797443638,
       "source": "yahoo"
     },
     "TSLA": {
-      "price": 366.18,
-      "marketTime": 1797368400,
+      "price": 362.11,
+      "marketTime": 1797443632,
       "source": "yahoo"
     },
     "000660.KS": {
-      "price": 1182000,
+      "price": 1178000,
       "marketTime": 0,
       "source": "naver"
     },
@@ -65,8 +65,8 @@
       "source": "naver_krx"
     },
     "GC=F": {
-      "price": 3680.6,
-      "marketTime": 1797412767,
+      "price": 3645.2,
+      "marketTime": 1797443042,
       "source": "yahoo"
     }
   }
