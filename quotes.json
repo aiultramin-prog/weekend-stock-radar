@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-16T09:11:45Z",
-  "updatedKst": "12/16 18:11 KST",
+  "updatedAt": "2026-12-16T09:29:34Z",
+  "updatedKst": "12/16 18:29 KST",
   "usCloseTimeSec": 1797368401,
-  "fxRate": 1355.69,
+  "fxRate": 1357.78,
   "quotes": {
     "BITO": {
       "price": 12.02,
@@ -55,7 +55,7 @@
       "source": "naver"
     },
     "005930.KS": {
-      "price": 174600,
+      "price": 174700,
       "marketTime": 0,
       "source": "naver"
     },
@@ -65,8 +65,8 @@
       "source": "naver_krx"
     },
     "GC=F": {
-      "price": 3685.1,
-      "marketTime": 1797411704,
+      "price": 3680.6,
+      "marketTime": 1797412767,
       "source": "yahoo"
     }
   }
