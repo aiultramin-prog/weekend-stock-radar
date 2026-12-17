@@ -18,7 +18,7 @@
     currency: 'KRW',
     unit: '돈',
     shares: 45,
-    closePrice: 601125,
+    closePrice: 601500,
     avgPrice: 0,
     costKrwOverride: null,
     coin: 'GOLD',
@@ -30,7 +30,7 @@
     goldPremiumPct: 0,
   };
 
-  // Exact holdings synced to user's Toss Securities screenshots (Dec 17 sync + Dec 16 closes)
+  // Exact holdings synced to user's Toss Securities screenshots (Dec 17 13:08 KST sync + latest closes)
   const DEFAULT_HOLDINGS = [
     {
       id: 'bito',
@@ -40,7 +40,7 @@
       group: 'crypto',
       currency: 'USD',
       shares: 152,
-      closePrice: 12.02,
+      closePrice: 11.6,
       avgPrice: 14.8636,
       costKrwOverride: 3181165,
       coin: 'BTC',
@@ -57,10 +57,10 @@
       subtitle: '비트코인 2x',
       group: 'crypto',
       currency: 'USD',
-      shares: 267,
-      closePrice: 5.27,
-      avgPrice: 7.0115,
-      costKrwOverride: 2486994,
+      shares: 287,
+      closePrice: 4.9,
+      avgPrice: 6.8393,
+      costKrwOverride: 2609878,
       coin: 'BTC',
       badgeText: '2x',
       badgeClass: 'badge-btc2',
@@ -76,7 +76,7 @@
       group: 'crypto',
       currency: 'USD',
       shares: 473,
-      closePrice: 4.07,
+      closePrice: 3.79,
       avgPrice: 6.7885,
       costKrwOverride: 4341605,
       coin: 'BTC',
@@ -93,10 +93,10 @@
       subtitle: '이더리움 2x',
       group: 'crypto',
       currency: 'USD',
-      shares: 347,
-      closePrice: 7.54,
-      avgPrice: 10.4051,
-      costKrwOverride: 5115154,
+      shares: 357,
+      closePrice: 7.01,
+      avgPrice: 10.2934,
+      costKrwOverride: 5201974,
       coin: 'ETH',
       badgeText: '2x',
       badgeClass: 'badge-eth2',
@@ -111,10 +111,10 @@
       subtitle: '솔라나 2x',
       group: 'crypto',
       currency: 'USD',
-      shares: 203,
-      closePrice: 15.14,
-      avgPrice: 23.0359,
-      costKrwOverride: 6629664,
+      shares: 213,
+      closePrice: 14.08,
+      avgPrice: 22.5986,
+      costKrwOverride: 6815326,
       coin: 'SOL',
       badgeText: '2x',
       badgeClass: 'badge-sol2',
@@ -130,7 +130,7 @@
       group: 'us_equity',
       currency: 'USD',
       shares: 450,
-      closePrice: 30.14,
+      closePrice: 35.96,
       avgPrice: 33.3437,
       costKrwOverride: 19809033,
       coin: 'BTC',
@@ -148,7 +148,7 @@
       group: 'us_equity',
       currency: 'USD',
       shares: 34,
-      closePrice: 5.64,
+      closePrice: 6.25,
       avgPrice: 4.7500,
       costKrwOverride: 216990,
       coin: 'BTC',
@@ -166,7 +166,7 @@
       group: 'us_equity',
       currency: 'USD',
       shares: 20,
-      closePrice: 4.33,
+      closePrice: 4.97,
       avgPrice: 3.3000,
       costKrwOverride: 88677,
       coin: 'BTC',
@@ -184,7 +184,7 @@
       group: 'us_equity',
       currency: 'USD',
       shares: 0.00801,
-      closePrice: 366.18,
+      closePrice: 363.56,
       avgPrice: 293.87,
       costKrwOverride: 2972,
       coin: 'BTC',
@@ -202,7 +202,7 @@
       group: 'kr_equity',
       currency: 'KRW',
       shares: 1,
-      closePrice: 1182000,
+      closePrice: 1221000,
       avgPrice: 1139714,
       costKrwOverride: 1139714,
       coin: 'BTC',
@@ -220,7 +220,7 @@
       group: 'kr_equity',
       currency: 'KRW',
       shares: 7,
-      closePrice: 174700,
+      closePrice: 177400,
       avgPrice: 177080,
       costKrwOverride: 1239560,
       coin: 'BTC',
@@ -257,6 +257,7 @@
     goldMigrated: false,
     tossSync20261213: false,
     tossSync20261217: false,
+    tossSync20261217pm: false,
 
     // Live market data
     coins: {
@@ -303,6 +304,7 @@
         state.goldMigrated = Boolean(parsed.goldMigrated);
         state.tossSync20261213 = Boolean(parsed.tossSync20261213);
         state.tossSync20261217 = Boolean(parsed.tossSync20261217);
+        state.tossSync20261217pm = Boolean(parsed.tossSync20261217pm);
         if (!state.tossSync20261213) {
           const soxl = state.holdings.find((h) => h.id === 'soxl' || h.symbol === 'SOXL');
           if (soxl) {
@@ -355,17 +357,36 @@
           state.tossSync20261217 = true;
           saveState();
         }
+        if (!state.tossSync20261217pm) {
+          const updates = {
+            bitx: { shares: 287, avgPrice: 6.8393, costKrwOverride: 2609878 },
+            ethu: { shares: 357, avgPrice: 10.2934, costKrwOverride: 5201974 },
+            solt: { shares: 213, avgPrice: 22.5986, costKrwOverride: 6815326 },
+          };
+          for (const [id, patch] of Object.entries(updates)) {
+            const target = state.holdings.find((h) => h.id === id || h.symbol === id.toUpperCase());
+            if (target) {
+              target.shares = patch.shares;
+              target.avgPrice = patch.avgPrice;
+              target.costKrwOverride = patch.costKrwOverride;
+            }
+          }
+          state.tossSync20261217pm = true;
+          saveState();
+        }
       } else {
         state.holdings = structuredClone(DEFAULT_HOLDINGS);
         state.goldMigrated = true;
         state.tossSync20261213 = true;
         state.tossSync20261217 = true;
+        state.tossSync20261217pm = true;
       }
     } catch {
       state.holdings = structuredClone(DEFAULT_HOLDINGS);
       state.goldMigrated = true;
       state.tossSync20261213 = true;
       state.tossSync20261217 = true;
+      state.tossSync20261217pm = true;
     }
   }
 
@@ -386,6 +407,7 @@
         goldMigrated: state.goldMigrated,
         tossSync20261213: state.tossSync20261213,
         tossSync20261217: state.tossSync20261217,
+        tossSync20261217pm: state.tossSync20261217pm,
       }));
     } catch {
       // Ignore storage quota errors
@@ -2175,6 +2197,7 @@
       state.goldMigrated = true;
       state.tossSync20261213 = true;
       state.tossSync20261217 = true;
+      state.tossSync20261217pm = true;
       saveState();
       applyStaticUiControls();
       fetchFxRate();
