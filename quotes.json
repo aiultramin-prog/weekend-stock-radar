@@ -1,61 +1,61 @@
 {
-  "updatedAt": "2026-12-17T17:12:20Z",
-  "updatedKst": "12/18 02:12 KST",
-  "usCloseTimeSec": 1797527536,
-  "fxRate": 1342.76,
+  "updatedAt": "2026-12-17T23:36:45Z",
+  "updatedKst": "12/18 08:36 KST",
+  "usCloseTimeSec": 1797541200,
+  "fxRate": 1339.42,
   "quotes": {
     "BITO": {
-      "price": 12.19,
-      "marketTime": 1797527534,
+      "price": 12.21,
+      "marketTime": 1797541200,
       "source": "yahoo"
     },
     "BITX": {
-      "price": 5.4,
-      "marketTime": 1797527529,
+      "price": 5.41,
+      "marketTime": 1797541200,
       "source": "yahoo"
     },
     "BITU": {
-      "price": 4.161,
-      "marketTime": 1797527533,
+      "price": 4.16,
+      "marketTime": 1797541200,
       "source": "yahoo"
     },
     "ETHU": {
-      "price": 8.495,
-      "marketTime": 1797527529,
+      "price": 8.4,
+      "marketTime": 1797541200,
       "source": "yahoo"
     },
     "SOLT": {
-      "price": 16.35,
-      "marketTime": 1797527472,
+      "price": 16.27,
+      "marketTime": 1797541200,
       "source": "yahoo"
     },
     "SOXL": {
-      "price": 43.312,
-      "marketTime": 1797527536,
+      "price": 45.1,
+      "marketTime": 1797541200,
       "source": "yahoo"
     },
     "KORU": {
-      "price": 6.755,
-      "marketTime": 1797527531,
+      "price": 7.03,
+      "marketTime": 1797541200,
       "source": "yahoo"
     },
     "RAM": {
-      "price": 5.481,
-      "marketTime": 1797527535,
+      "price": 5.68,
+      "marketTime": 1797541200,
       "source": "yahoo"
     },
     "TSLA": {
-      "price": 375.905,
-      "marketTime": 1797527534,
+      "price": 376.03,
+      "marketTime": 1797541200,
       "source": "yahoo"
     },
     "000660.KS": {
-      "price": 1244000,
+      "price": 1230000,
       "marketTime": 0,
       "source": "naver"
     },
     "005930.KS": {
-      "price": 180900,
+      "price": 179800,
       "marketTime": 0,
       "source": "naver"
     },
@@ -65,8 +65,8 @@
       "source": "naver_krx"
     },
     "GC=F": {
-      "price": 3706.7,
-      "marketTime": 1797526937,
+      "price": 3708.2,
+      "marketTime": 1797550001,
       "source": "yahoo"
     }
   }
