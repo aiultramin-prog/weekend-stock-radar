@@ -1,72 +1,72 @@
 {
-  "updatedAt": "2026-12-16T20:16:23Z",
-  "updatedKst": "12/17 05:16 KST",
-  "usCloseTimeSec": 1797452181,
-  "fxRate": 1354.91,
+  "updatedAt": "2026-12-17T01:24:29Z",
+  "updatedKst": "12/17 10:24 KST",
+  "usCloseTimeSec": 1797454801,
+  "fxRate": 1351.88,
   "quotes": {
     "BITO": {
-      "price": 11.57,
-      "marketTime": 1797452155,
+      "price": 11.6,
+      "marketTime": 1797454800,
       "source": "yahoo"
     },
     "BITX": {
-      "price": 4.875,
-      "marketTime": 1797452172,
+      "price": 4.9,
+      "marketTime": 1797454800,
       "source": "yahoo"
     },
     "BITU": {
-      "price": 3.769,
-      "marketTime": 1797452170,
+      "price": 3.79,
+      "marketTime": 1797454801,
       "source": "yahoo"
     },
     "ETHU": {
-      "price": 6.99,
-      "marketTime": 1797452157,
+      "price": 7.01,
+      "marketTime": 1797454800,
       "source": "yahoo"
     },
     "SOLT": {
-      "price": 14.09,
-      "marketTime": 1797452135,
+      "price": 14.08,
+      "marketTime": 1797454800,
       "source": "yahoo"
     },
     "SOXL": {
-      "price": 36.33,
-      "marketTime": 1797452180,
+      "price": 35.96,
+      "marketTime": 1797454800,
       "source": "yahoo"
     },
     "KORU": {
-      "price": 6.22,
-      "marketTime": 1797452180,
+      "price": 6.25,
+      "marketTime": 1797454800,
       "source": "yahoo"
     },
     "RAM": {
-      "price": 4.965,
-      "marketTime": 1797452133,
+      "price": 4.97,
+      "marketTime": 1797454800,
       "source": "yahoo"
     },
     "TSLA": {
-      "price": 367.5,
-      "marketTime": 1797452181,
+      "price": 363.56,
+      "marketTime": 1797454801,
       "source": "yahoo"
     },
     "000660.KS": {
-      "price": 1178000,
+      "price": 1217000,
       "marketTime": 0,
       "source": "naver"
     },
     "005930.KS": {
-      "price": 174700,
+      "price": 176800,
       "marketTime": 0,
       "source": "naver"
     },
     "KRX_GOLD_DON": {
-      "price": 601125,
-      "pricePerGram": 160300,
+      "price": 599362,
+      "pricePerGram": 159830,
       "source": "naver_krx"
     },
     "GC=F": {
-      "price": 3669.9,
-      "marketTime": 1797451579,
+      "price": 3689.4,
+      "marketTime": 1797470062,
       "source": "yahoo"
     }
   }
