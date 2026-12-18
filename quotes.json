@@ -1,52 +1,52 @@
 {
-  "updatedAt": "2026-12-18T13:46:11Z",
-  "updatedKst": "12/18 22:46 KST",
-  "usCloseTimeSec": 1797541200,
-  "fxRate": 1344.71,
+  "updatedAt": "2026-12-18T16:45:26Z",
+  "updatedKst": "12/19 01:45 KST",
+  "usCloseTimeSec": 1797612322,
+  "fxRate": 1341.28,
   "quotes": {
     "BITO": {
-      "price": 12.21,
-      "marketTime": 1797541200,
+      "price": 12.115,
+      "marketTime": 1797612317,
       "source": "yahoo"
     },
     "BITX": {
-      "price": 5.41,
-      "marketTime": 1797541200,
+      "price": 5.32,
+      "marketTime": 1797612319,
       "source": "yahoo"
     },
     "BITU": {
-      "price": 4.16,
-      "marketTime": 1797541200,
+      "price": 4.11,
+      "marketTime": 1797612322,
       "source": "yahoo"
     },
     "ETHU": {
-      "price": 8.4,
-      "marketTime": 1797541200,
+      "price": 8.581,
+      "marketTime": 1797612318,
       "source": "yahoo"
     },
     "SOLT": {
-      "price": 16.27,
-      "marketTime": 1797541200,
+      "price": 15.795,
+      "marketTime": 1797612315,
       "source": "yahoo"
     },
     "SOXL": {
-      "price": 45.1,
-      "marketTime": 1797541200,
+      "price": 43.531,
+      "marketTime": 1797612322,
       "source": "yahoo"
     },
     "KORU": {
-      "price": 7.03,
-      "marketTime": 1797541200,
+      "price": 6.469,
+      "marketTime": 1797612322,
       "source": "yahoo"
     },
     "RAM": {
-      "price": 5.68,
-      "marketTime": 1797541200,
+      "price": 4.94,
+      "marketTime": 1797612312,
       "source": "yahoo"
     },
     "TSLA": {
-      "price": 376.03,
-      "marketTime": 1797541200,
+      "price": 390.96,
+      "marketTime": 1797612322,
       "source": "yahoo"
     },
     "000660.KS": {
@@ -65,8 +65,8 @@
       "source": "naver_krx"
     },
     "GC=F": {
-      "price": 3653.2,
-      "marketTime": 1797600971,
+      "price": 3666.1,
+      "marketTime": 1797611724,
       "source": "yahoo"
     }
   }
