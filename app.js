@@ -18,7 +18,7 @@
     currency: 'KRW',
     unit: '돈',
     shares: 45,
-    closePrice: 601500,
+    closePrice: 597262,
     avgPrice: 0,
     costKrwOverride: null,
     coin: 'GOLD',
@@ -30,7 +30,7 @@
     goldPremiumPct: 0,
   };
 
-  // Exact holdings synced to user's Toss Securities screenshots (Dec 17 13:08 KST sync + latest closes)
+  // Exact holdings synced to user's Toss Securities screenshots (Dec 20 sync + Dec 18 closes)
   const DEFAULT_HOLDINGS = [
     {
       id: 'bito',
@@ -40,7 +40,7 @@
       group: 'crypto',
       currency: 'USD',
       shares: 152,
-      closePrice: 11.6,
+      closePrice: 12.1,
       avgPrice: 14.8636,
       costKrwOverride: 3181165,
       coin: 'BTC',
@@ -58,7 +58,7 @@
       group: 'crypto',
       currency: 'USD',
       shares: 287,
-      closePrice: 4.9,
+      closePrice: 5.31,
       avgPrice: 6.8393,
       costKrwOverride: 2609878,
       coin: 'BTC',
@@ -76,7 +76,7 @@
       group: 'crypto',
       currency: 'USD',
       shares: 473,
-      closePrice: 3.79,
+      closePrice: 4.09,
       avgPrice: 6.7885,
       costKrwOverride: 4341605,
       coin: 'BTC',
@@ -94,7 +94,7 @@
       group: 'crypto',
       currency: 'USD',
       shares: 357,
-      closePrice: 7.01,
+      closePrice: 8.53,
       avgPrice: 10.2934,
       costKrwOverride: 5201974,
       coin: 'ETH',
@@ -112,7 +112,7 @@
       group: 'crypto',
       currency: 'USD',
       shares: 213,
-      closePrice: 14.08,
+      closePrice: 15.83,
       avgPrice: 22.5986,
       costKrwOverride: 6815326,
       coin: 'SOL',
@@ -129,10 +129,10 @@
       subtitle: '반도체 3x',
       group: 'us_equity',
       currency: 'USD',
-      shares: 450,
-      closePrice: 35.96,
+      shares: 440,
+      closePrice: 45.27,
       avgPrice: 33.3437,
-      costKrwOverride: 19809033,
+      costKrwOverride: 19368833,
       coin: 'BTC',
       badgeText: '3x',
       badgeClass: 'badge-soxl',
@@ -147,10 +147,10 @@
       subtitle: '한국 증시 3x',
       group: 'us_equity',
       currency: 'USD',
-      shares: 34,
-      closePrice: 6.25,
+      shares: 24,
+      closePrice: 6.49,
       avgPrice: 4.7500,
-      costKrwOverride: 216990,
+      costKrwOverride: 153170,
       coin: 'BTC',
       badgeText: '3x',
       badgeClass: 'badge-koru',
@@ -165,10 +165,10 @@
       subtitle: '메모리 반도체 2x',
       group: 'us_equity',
       currency: 'USD',
-      shares: 20,
-      closePrice: 4.97,
+      shares: 10,
+      closePrice: 5.065,
       avgPrice: 3.3000,
-      costKrwOverride: 88677,
+      costKrwOverride: 44339,
       coin: 'BTC',
       badgeText: '2x',
       badgeClass: 'badge-ram',
@@ -184,7 +184,7 @@
       group: 'us_equity',
       currency: 'USD',
       shares: 0.00801,
-      closePrice: 363.56,
+      closePrice: 393.33,
       avgPrice: 293.87,
       costKrwOverride: 2972,
       coin: 'BTC',
@@ -202,7 +202,7 @@
       group: 'kr_equity',
       currency: 'KRW',
       shares: 1,
-      closePrice: 1221000,
+      closePrice: 1223000,
       avgPrice: 1139714,
       costKrwOverride: 1139714,
       coin: 'BTC',
@@ -220,7 +220,7 @@
       group: 'kr_equity',
       currency: 'KRW',
       shares: 7,
-      closePrice: 177400,
+      closePrice: 177700,
       avgPrice: 177080,
       costKrwOverride: 1239560,
       coin: 'BTC',
@@ -239,7 +239,7 @@
   const state = {
     holdings: [],
     cash: { ...DEFAULT_CASH },
-    fxRate: 1321.0,
+    fxRate: 1347.0,
     fxManual: false,
     currency: 'KRW',      // 'KRW' | 'USD'
     displayMode: 'value', // 'value' | 'price'
@@ -254,10 +254,14 @@
     lastQuotesSyncedAt: null,
     lastQuotesLabel: '',
     quotesUsCloseMs: 0,
+    quotesKrxGoldCloseMs: 0,
+    quotesFxRate: 0,
+    quotesUpdatedMs: 0,
     goldMigrated: false,
     tossSync20261213: false,
     tossSync20261217: false,
     tossSync20261217pm: false,
+    tossSync20261220: false,
 
     // Live market data
     coins: {
@@ -301,10 +305,12 @@
         if (parsed.fxManual) state.fxManual = true;
         if (parsed.lastQuotesSyncedAt) state.lastQuotesSyncedAt = parsed.lastQuotesSyncedAt;
         if (typeof parsed.quotesUsCloseMs === 'number' && parsed.quotesUsCloseMs > 0) state.quotesUsCloseMs = parsed.quotesUsCloseMs;
+        if (typeof parsed.quotesKrxGoldCloseMs === 'number' && parsed.quotesKrxGoldCloseMs > 0) state.quotesKrxGoldCloseMs = parsed.quotesKrxGoldCloseMs;
         state.goldMigrated = Boolean(parsed.goldMigrated);
         state.tossSync20261213 = Boolean(parsed.tossSync20261213);
         state.tossSync20261217 = Boolean(parsed.tossSync20261217);
         state.tossSync20261217pm = Boolean(parsed.tossSync20261217pm);
+        state.tossSync20261220 = Boolean(parsed.tossSync20261220);
         if (!state.tossSync20261213) {
           const soxl = state.holdings.find((h) => h.id === 'soxl' || h.symbol === 'SOXL');
           if (soxl) {
@@ -374,12 +380,30 @@
           state.tossSync20261217pm = true;
           saveState();
         }
+        if (!state.tossSync20261220) {
+          const updates = {
+            soxl: { shares: 440, avgPrice: 33.3437, costKrwOverride: 19368833 },
+            koru: { shares: 24, avgPrice: 4.7500, costKrwOverride: 153170 },
+            ram: { shares: 10, avgPrice: 3.3000, costKrwOverride: 44339 },
+          };
+          for (const [id, patch] of Object.entries(updates)) {
+            const target = state.holdings.find((h) => h.id === id || h.symbol === id.toUpperCase());
+            if (target) {
+              target.shares = patch.shares;
+              target.avgPrice = patch.avgPrice;
+              target.costKrwOverride = patch.costKrwOverride;
+            }
+          }
+          state.tossSync20261220 = true;
+          saveState();
+        }
       } else {
         state.holdings = structuredClone(DEFAULT_HOLDINGS);
         state.goldMigrated = true;
         state.tossSync20261213 = true;
         state.tossSync20261217 = true;
         state.tossSync20261217pm = true;
+        state.tossSync20261220 = true;
       }
     } catch {
       state.holdings = structuredClone(DEFAULT_HOLDINGS);
@@ -387,6 +411,7 @@
       state.tossSync20261213 = true;
       state.tossSync20261217 = true;
       state.tossSync20261217pm = true;
+      state.tossSync20261220 = true;
     }
   }
 
@@ -404,10 +429,12 @@
         fxManual: state.fxManual,
         lastQuotesSyncedAt: state.lastQuotesSyncedAt,
         quotesUsCloseMs: state.quotesUsCloseMs,
+        quotesKrxGoldCloseMs: state.quotesKrxGoldCloseMs,
         goldMigrated: state.goldMigrated,
         tossSync20261213: state.tossSync20261213,
         tossSync20261217: state.tossSync20261217,
         tossSync20261217pm: state.tossSync20261217pm,
+        tossSync20261220: state.tossSync20261220,
       }));
     } catch {
       // Ignore storage quota errors
@@ -585,12 +612,56 @@
     return `${m.month}/${m.day}(${m.weekday}) ${m.hour}:${m.minute}`;
   }
 
+  function getMarketPhaseLabel() {
+    const now = new Date();
+    const ny = getZonedParts(now, 'America/New_York');
+    const kst = getZonedParts(now, 'Asia/Seoul');
+    const nyMin = ny.hour * 60 + ny.minute;
+    const kstMin = kst.hour * 60 + kst.minute;
+
+    if (
+      ny.weekday === 6 ||
+      ny.weekday === 0 ||
+      (ny.weekday === 5 && nyMin >= 20 * 60) ||
+      (ny.weekday === 1 && nyMin < 4 * 60)
+    ) {
+      return '주말 코인 추정';
+    }
+    if (ny.weekday >= 1 && ny.weekday <= 5 && nyMin >= 9 * 60 + 30 && nyMin < 16 * 60) {
+      return '미장 정규장 개장 중';
+    }
+    if (
+      ny.weekday >= 1 &&
+      ny.weekday <= 5 &&
+      ((nyMin >= 4 * 60 && nyMin < 9 * 60 + 30) || (nyMin >= 16 * 60 && nyMin < 20 * 60))
+    ) {
+      return '미장 장외거래 중';
+    }
+    if (kst.weekday >= 1 && kst.weekday <= 5 && kstMin >= 9 * 60 && kstMin < 15 * 60 + 30) {
+      return '국장 개장 중';
+    }
+    return '장 마감 · 코인 추정';
+  }
+
+  function updateMarketStatusText() {
+    const sub = document.getElementById('marketStatusText');
+    if (!sub) return;
+    const phase = getMarketPhaseLabel();
+    sub.textContent = state.lastQuotesLabel
+      ? `${phase} · 시세 기준 ${state.lastQuotesLabel}`
+      : `${phase} · 24시간 코인 시세로 예상가 추적 중`;
+  }
+
   function recomputeBenchmarksFromKlines() {
     const nowMs = Date.now();
     const useSyncedUsClose =
       state.quotesUsCloseMs > 0 &&
       state.quotesUsCloseMs <= nowMs &&
       (nowMs - state.quotesUsCloseMs) < 160 * 3600 * 1000;
+    const useSyncedKrxGold =
+      state.quotesKrxGoldCloseMs > 0 &&
+      state.quotesKrxGoldCloseMs <= nowMs &&
+      (nowMs - state.quotesKrxGoldCloseMs) < 160 * 3600 * 1000;
 
     const usRegMs = useSyncedUsClose
       ? state.quotesUsCloseMs
@@ -599,7 +670,9 @@
       ? Math.min(nowMs, usRegMs + 4 * 3600 * 1000)
       : getLastMarketCloseUtcMs('America/New_York', 20, 0);
     const krNxtMs = getLastMarketCloseUtcMs('Asia/Seoul', 20, 0);
-    const krCloseMs = getLastMarketCloseUtcMs('Asia/Seoul', 15, 30);
+    const krCloseMs = useSyncedKrxGold
+      ? state.quotesKrxGoldCloseMs
+      : getLastMarketCloseUtcMs('Asia/Seoul', 15, 30);
 
     state.benchTimestamps = { usRegular: usRegMs, usAfter: usAfterMs, krNxt: krNxtMs, krClose: krCloseMs };
 
@@ -686,12 +759,24 @@
       if (typeof data.usCloseTimeSec === 'number' && data.usCloseTimeSec > 0) {
         state.quotesUsCloseMs = data.usCloseTimeSec * 1000;
       }
+      if (typeof data.krxGoldTimeSec === 'number' && data.krxGoldTimeSec > 0) {
+        state.quotesKrxGoldCloseMs = data.krxGoldTimeSec * 1000;
+      }
 
       const remoteTs = data.updatedAt || '';
+      const remoteMs = remoteTs ? Date.parse(remoteTs) : 0;
+      if (Number.isFinite(remoteMs) && remoteMs > 0) {
+        state.quotesUpdatedMs = remoteMs;
+      }
+      if (typeof data.fxRate === 'number' && data.fxRate > 500) {
+        state.quotesFxRate = data.fxRate;
+        if (!state.fxManual) {
+          state.fxRate = data.fxRate;
+        }
+      }
       if (data.updatedKst) {
         state.lastQuotesLabel = data.updatedKst;
-        const sub = document.getElementById('marketStatusText');
-        if (sub) sub.textContent = `직전 종가 자동 동기화 · ${data.updatedKst}`;
+        updateMarketStatusText();
       }
 
       // Only overwrite closePrice when quotes.json is newer than last sync (or user forced reload).
@@ -715,6 +800,7 @@
       }
       recomputeBenchmarksFromKlines();
       if (changed) renderHoldingsList();
+      updateLiveNumbers();
     } catch {
       // quotes.json optional
     }
@@ -726,11 +812,17 @@
       const res = await fetch('https://open.er-api.com/v6/latest/USD');
       const data = await res.json();
       if (data && data.rates && data.rates.KRW) {
-        state.fxRate = Number(data.rates.KRW);
-        updateLiveNumbers();
+        const erMs = data.time_last_update_unix ? data.time_last_update_unix * 1000 : 0;
+        const erIsNewer =
+          !state.quotesFxRate ||
+          (erMs > 0 && state.quotesUpdatedMs > 0 && erMs > state.quotesUpdatedMs + 12 * 3600 * 1000);
+        if (erIsNewer) {
+          state.fxRate = Number(data.rates.KRW);
+          updateLiveNumbers();
+        }
       }
     } catch {
-      // Keep default FX rate
+      // Keep market FX rate from quotes.json
     }
   }
 
@@ -937,15 +1029,27 @@
     return c.live || c.usRegular;
   }
 
+  function calcGoldEstDonKrw(holding, activeOz, baseOz) {
+    const premPct = holding && Number.isFinite(holding.goldPremiumPct) ? holding.goldPremiumPct : 0;
+    const premFactor = 1 + premPct / 100;
+    const closeDon = holding && Number.isFinite(holding.closePrice) && holding.closePrice > 0 ? holding.closePrice : 0;
+    if (closeDon > 0 && baseOz > 0 && activeOz > 0) {
+      return Math.max(1, closeDon * (activeOz / baseOz) * premFactor);
+    }
+    if (closeDon > 0) return closeDon * premFactor;
+    if (activeOz > 0) return activeOz * state.fxRate * DON_IN_TROY_OZ * premFactor;
+    return 0;
+  }
+
   function calcHolding(h) {
     if (h.group === 'gold') {
       const curGoldOz = getActiveCoinPrice('GOLD');
       const baseGoldOz = getBenchmarkCoinPrice('GOLD', 'gold');
       const premPct = Number.isFinite(h.goldPremiumPct) ? h.goldPremiumPct : 0;
       const premFactor = 1 + premPct / 100;
-      const estPrice = curGoldOz > 0
-        ? curGoldOz * state.fxRate * DON_IN_TROY_OZ * premFactor
-        : h.closePrice;
+      const estPrice = calcGoldEstDonKrw(h, curGoldOz, baseGoldOz);
+      const rawSpotDonKrw = curGoldOz > 0 ? curGoldOz * state.fxRate * DON_IN_TROY_OZ : 0;
+      const goldKimpPct = rawSpotDonKrw > 0 ? ((estPrice - rawSpotDonKrw) / rawSpotDonKrw) * 100 : null;
       const estRet = h.closePrice > 0 ? (estPrice - h.closePrice) / h.closePrice : 0;
       const coinRet = baseGoldOz > 0 ? (curGoldOz - baseGoldOz) / baseGoldOz : 0;
 
@@ -976,8 +1080,8 @@
 
       let breakevenCoin = null;
       let breakevenNeededCoinPct = null;
-      if (hasCost && state.fxRate > 0 && premFactor > 0) {
-        breakevenCoin = h.avgPrice / (state.fxRate * DON_IN_TROY_OZ * premFactor);
+      if (hasCost && h.closePrice > 0 && baseGoldOz > 0 && premFactor > 0) {
+        breakevenCoin = baseGoldOz * (h.avgPrice / (h.closePrice * premFactor));
         if (breakevenCoin > 0 && curGoldOz > 0) {
           breakevenNeededCoinPct = ((breakevenCoin - curGoldOz) / curGoldOz) * 100;
         }
@@ -991,6 +1095,8 @@
         coinRetPct: coinRet * 100,
         estRetPct: estRet * 100,
         estPrice,
+        rawSpotDonKrw,
+        goldKimpPct,
         closeValNative,
         estValNative,
         costNative,
@@ -1238,10 +1344,7 @@
       const activeOz = getActiveCoinPrice('GOLD');
       const baseOz = getBenchmarkCoinPrice('GOLD', 'gold');
       const primaryGold = state.holdings.find((h) => h.group === 'gold');
-      const premPct = primaryGold && Number.isFinite(primaryGold.goldPremiumPct) ? primaryGold.goldPremiumPct : 0;
-      const liveDonKrw = activeOz > 0
-        ? activeOz * state.fxRate * DON_IN_TROY_OZ * (1 + premPct / 100)
-        : (primaryGold ? primaryGold.closePrice : 0);
+      const liveDonKrw = calcGoldEstDonKrw(primaryGold, activeOz, baseOz);
 
       if (state.currency === 'KRW') {
         if (goldCoinName) goldCoinName.textContent = '순금 1돈';
@@ -1292,6 +1395,10 @@
       closeRefEl.textContent = `직전 종가 기준 ${fmtDisplayMoney(p.totalCloseUsd, p.totalCloseKrw, false)} (${fmtDisplayMoney(p.closePnlUsd, p.closePnlKrw, true)} · ${fmtPct(p.closePnlPct, true)})`;
     }
     document.getElementById('fxRateText').textContent = `₩${Math.round(state.fxRate).toLocaleString('ko-KR')}`;
+    const fxDisplayEl = document.getElementById('fxDisplay');
+    if (fxDisplayEl) {
+      fxDisplayEl.title = `적용 환율 ₩${state.fxRate.toFixed(1)} (클릭해 토스 환율 등으로 직접 수정)`;
+    }
 
     const wkEl = document.getElementById('heroWeekendDelta');
     wkEl.textContent = `${fmtDisplayMoney(p.wkDiffUsd, p.wkDiffKrw, true)} (${fmtPct(p.wkDiffPct, true)})`;
@@ -1386,7 +1493,7 @@
     if (holding.group === 'gold') {
       if (!item.hasCostBasis) {
         return `
-          <span class="breakeven-label">국제 금 <strong>${fmtCoinPrice('GOLD', item.curCoin)}/oz</strong> · 1g <strong>${fmtKrw(item.goldPricePerGramKrw)}</strong></span>
+          <span class="breakeven-label">국제 금 <strong>${fmtCoinPrice('GOLD', item.curCoin)}/oz</strong> · 현물 1돈 <strong>${fmtKrw(item.rawSpotDonKrw)}</strong>${item.goldKimpPct !== null ? ` (김프 ${fmtPct(item.goldKimpPct, true)})` : ''}</span>
           <span class="breakeven-val">매입가 입력 시 손익 계산</span>
         `;
       }
@@ -1820,6 +1927,7 @@
     } else {
       rHint.textContent = '코인 ETF 5종만 실시간 반영하고 반도체·국장·테슬라는 금요일 종가로 고정';
     }
+    updateMarketStatusText();
   }
 
   // ---------- Simulator Logic ----------
@@ -1844,7 +1952,9 @@
     const goldHint = document.getElementById('simGoldDonHint');
     if (goldHint) {
       const simOz = state.simPrices.GOLD || state.coins.GOLD.live || 0;
-      const donKrw = simOz * state.fxRate * DON_IN_TROY_OZ;
+      const primaryGold = state.holdings.find((h) => h.group === 'gold');
+      const baseGoldOz = getBenchmarkCoinPrice('GOLD', 'gold');
+      const donKrw = calcGoldEstDonKrw(primaryGold, simOz, baseGoldOz);
       goldHint.textContent = donKrw > 0 ? `1돈 환산 ${fmtKrw(donKrw)}` : '1돈 환산 --';
     }
   }
@@ -2171,10 +2281,17 @@
 
       if (field === 'customBeta') {
         h.customBeta = val;
-      } else {
-        if (field === 'shares' || field === 'avgPrice') {
+      } else if (field === 'shares') {
+        if (typeof h.costKrwOverride === 'number' && h.costKrwOverride > 0 && h.shares > 0 && val > 0) {
+          h.costKrwOverride = Math.round((h.costKrwOverride / h.shares) * val);
+        } else {
           h.costKrwOverride = null;
         }
+        h.shares = val;
+      } else if (field === 'avgPrice') {
+        h.costKrwOverride = null;
+        h.avgPrice = val;
+      } else {
         h[field] = val;
       }
       saveState();
@@ -2198,6 +2315,7 @@
       state.tossSync20261213 = true;
       state.tossSync20261217 = true;
       state.tossSync20261217pm = true;
+      state.tossSync20261220 = true;
       saveState();
       applyStaticUiControls();
       fetchFxRate();
@@ -2275,6 +2393,7 @@
     fetchFxRate();
     probeLocalProxy();
     connectBinanceWebSocket();
+    setInterval(() => fetchAutoQuotes(false), 5 * 60 * 1000);
   }
 
   init();

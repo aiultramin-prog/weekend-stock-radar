@@ -2,14 +2,22 @@ name: Update Closing Quotes
 
 on:
   schedule:
-    # Mon-Fri 16:10 KST (KRX regular close)
-    - cron: '10 7 * * 1-5'
-    # Mon-Fri 20:15 KST (KRX NXT after-hours close)
-    - cron: '15 11 * * 1-5'
-    # Tue-Sat 05:15 KST (US EDT regular close, Mon-Fri 20:15 UTC)
-    - cron: '15 20 * * 1-5'
-    # Tue-Sat 06:15 KST (US EST regular close, Mon-Fri 21:15 UTC)
-    - cron: '15 21 * * 1-5'
+    # KRX intraday & close + NXT close (Mon-Fri KST 10:00, 13:00, 15:40, 16:30, 20:10)
+    - cron: '0 1 * * 1-5'
+    - cron: '0 4 * * 1-5'
+    - cron: '40 6 * * 1-5'
+    - cron: '30 7 * * 1-5'
+    - cron: '10 11 * * 1-5'
+    # US pre-market, intraday, regular close & backup (Mon-Fri UTC 14:30..22:05 -> KST 23:30..07:05)
+    - cron: '30 14 * * 1-5'
+    - cron: '30 16 * * 1-5'
+    - cron: '30 18 * * 1-5'
+    - cron: '5 20 * * 1-5'
+    - cron: '5 21 * * 1-5'
+    - cron: '5 22 * * 1-5'
+    # Saturday morning KST backup for Friday US close (UTC 23:00 Fri & 00:00 Sat -> KST 08:00, 09:00)
+    - cron: '0 23 * * 5'
+    - cron: '0 0 * * 6'
   workflow_dispatch:
 
 permissions:
@@ -86,14 +94,34 @@ jobs:
                   pass
               return None
 
+          def fetch_naver_fx():
+              try:
+                  data = fetch_json("https://m.stock.naver.com/front-api/marketIndex/productDetail?category=exchange&reutersCode=FX_USDKRW")
+                  raw = (data.get("result") or {}).get("closePrice")
+                  if raw:
+                      v = float(str(raw).replace(",", "").strip())
+                      if v > 500:
+                          return round(v, 2)
+              except Exception:
+                  pass
+              return None
+
           def fetch_naver_krx_gold():
               try:
                   data = fetch_json("https://api.stock.naver.com/marketindex/metals/M04020000")
                   price_per_g = parse_krw(data.get("closePrice"))
                   if price_per_g:
+                      mt = 0
+                      ts = data.get("localTradedAt")
+                      if ts:
+                          try:
+                              mt = int(datetime.fromisoformat(ts).timestamp())
+                          except Exception:
+                              mt = 0
                       return {
                           "price": int(round(price_per_g * 3.75)),
                           "pricePerGram": price_per_g,
+                          "marketTime": mt,
                           "source": "naver_krx",
                       }
               except Exception:
@@ -137,9 +165,20 @@ jobs:
                   "source": "yahoo",
               }
 
-          fx_res = fetch_yahoo_meta("KRW=X")
-          fx = fx_res["price"] if fx_res else existing.get("fxRate", 1321.0)
+          fx_yahoo_res = fetch_yahoo_meta("KRW=X")
+          fx_naver = fetch_naver_fx()
+          if fx_yahoo_res:
+              fx = fx_yahoo_res["price"]
+              fx_source = "yahoo"
+          elif fx_naver:
+              fx = fx_naver
+              fx_source = "naver"
+          else:
+              fx = existing.get("fxRate", 1345.0)
+              fx_source = "fallback"
+
           us_close_ts = max(us_market_times) if us_market_times else existing.get("usCloseTimeSec", 0)
+          krx_gold_ts = (krx_gold or {}).get("marketTime") or existing.get("krxGoldTimeSec", 0)
 
           now_utc = datetime.now(timezone.utc)
           now_kst = now_utc.astimezone(timezone(timedelta(hours=9)))
@@ -148,9 +187,13 @@ jobs:
               "updatedAt": now_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
               "updatedKst": now_kst.strftime("%m/%d %H:%M KST"),
               "usCloseTimeSec": us_close_ts,
+              "krxGoldTimeSec": krx_gold_ts,
               "fxRate": round(float(fx), 2),
+              "fxSource": fx_source,
               "quotes": quotes,
           }
+          if fx_naver is not None:
+              out["fxNaver"] = fx_naver
 
           with open("quotes.json", "w", encoding="utf-8") as f:
               json.dump(out, f, ensure_ascii=False, indent=2)
