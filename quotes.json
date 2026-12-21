@@ -1,54 +1,54 @@
 {
-  "updatedAt": "2026-12-21T20:11:26Z",
-  "updatedKst": "12/22 05:11 KST",
-  "usCloseTimeSec": 1797883882,
+  "updatedAt": "2026-12-21T22:10:58Z",
+  "updatedKst": "12/22 07:10 KST",
+  "usCloseTimeSec": 1797886801,
   "krxGoldTimeSec": 1797833996,
-  "fxRate": 1333.08,
+  "fxRate": 1333.03,
   "fxSource": "yahoo",
   "quotes": {
     "BITO": {
       "price": 11.83,
-      "marketTime": 1797883876,
+      "marketTime": 1797886800,
       "source": "yahoo"
     },
     "BITX": {
-      "price": 5.085,
-      "marketTime": 1797883861,
+      "price": 5.07,
+      "marketTime": 1797886800,
       "source": "yahoo"
     },
     "BITU": {
       "price": 3.92,
-      "marketTime": 1797883859,
+      "marketTime": 1797886800,
       "source": "yahoo"
     },
     "ETHU": {
-      "price": 8.253,
-      "marketTime": 1797883723,
+      "price": 8.19,
+      "marketTime": 1797886800,
       "source": "yahoo"
     },
     "SOLT": {
-      "price": 15.7,
-      "marketTime": 1797883858,
+      "price": 15.62,
+      "marketTime": 1797886800,
       "source": "yahoo"
     },
     "SOXL": {
-      "price": 42.38,
-      "marketTime": 1797883882,
+      "price": 44.24,
+      "marketTime": 1797886800,
       "source": "yahoo"
     },
     "KORU": {
-      "price": 6.735,
-      "marketTime": 1797883876,
+      "price": 6.76,
+      "marketTime": 1797886800,
       "source": "yahoo"
     },
     "RAM": {
-      "price": 5.017,
-      "marketTime": 1797883854,
+      "price": 5.085,
+      "marketTime": 1797886800,
       "source": "yahoo"
     },
     "TSLA": {
-      "price": 395.2,
-      "marketTime": 1797883881,
+      "price": 391.54,
+      "marketTime": 1797886801,
       "source": "yahoo"
     },
     "000660.KS": {
@@ -57,7 +57,7 @@
       "source": "naver"
     },
     "005930.KS": {
-      "price": 186200,
+      "price": 185600,
       "marketTime": 0,
       "source": "naver"
     },
@@ -68,10 +68,10 @@
       "source": "naver_krx"
     },
     "GC=F": {
-      "price": 3633.9,
-      "marketTime": 1797883272,
+      "price": 3634.6,
+      "marketTime": 1797890396,
       "source": "yahoo"
     }
   },
-  "fxNaver": 1334.2
+  "fxNaver": 1335.5
 }
