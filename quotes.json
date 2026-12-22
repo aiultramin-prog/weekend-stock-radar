@@ -1,54 +1,54 @@
 {
-  "updatedAt": "2026-12-22T11:06:55Z",
-  "updatedKst": "12/22 20:06 KST",
-  "usCloseTimeSec": 1797886801,
+  "updatedAt": "2026-12-22T14:37:41Z",
+  "updatedKst": "12/22 23:37 KST",
+  "usCloseTimeSec": 1797950257,
   "krxGoldTimeSec": 1797920394,
-  "fxRate": 1338.94,
+  "fxRate": 1338.42,
   "fxSource": "yahoo",
   "quotes": {
     "BITO": {
-      "price": 11.83,
-      "marketTime": 1797886800,
+      "price": 12.02,
+      "marketTime": 1797950253,
       "source": "yahoo"
     },
     "BITX": {
-      "price": 5.07,
-      "marketTime": 1797886800,
+      "price": 5.235,
+      "marketTime": 1797950253,
       "source": "yahoo"
     },
     "BITU": {
-      "price": 3.92,
-      "marketTime": 1797886800,
+      "price": 4.038,
+      "marketTime": 1797950238,
       "source": "yahoo"
     },
     "ETHU": {
-      "price": 8.19,
-      "marketTime": 1797886800,
+      "price": 8.231,
+      "marketTime": 1797950252,
       "source": "yahoo"
     },
     "SOLT": {
-      "price": 15.62,
-      "marketTime": 1797886800,
+      "price": 15.92,
+      "marketTime": 1797950244,
       "source": "yahoo"
     },
     "SOXL": {
-      "price": 44.24,
-      "marketTime": 1797886800,
+      "price": 37.97,
+      "marketTime": 1797950257,
       "source": "yahoo"
     },
     "KORU": {
-      "price": 6.76,
-      "marketTime": 1797886800,
+      "price": 6.227,
+      "marketTime": 1797950256,
       "source": "yahoo"
     },
     "RAM": {
-      "price": 5.085,
-      "marketTime": 1797886800,
+      "price": 4.596,
+      "marketTime": 1797950256,
       "source": "yahoo"
     },
     "TSLA": {
-      "price": 391.54,
-      "marketTime": 1797886801,
+      "price": 386.95,
+      "marketTime": 1797950255,
       "source": "yahoo"
     },
     "000660.KS": {
@@ -68,10 +68,10 @@
       "source": "naver_krx"
     },
     "GC=F": {
-      "price": 3605.1,
-      "marketTime": 1797937003,
+      "price": 3610.4,
+      "marketTime": 1797949657,
       "source": "yahoo"
     }
   },
-  "fxNaver": 1339.7
+  "fxNaver": 1338.9
 }
