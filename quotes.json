@@ -1,54 +1,54 @@
 {
-  "updatedAt": "2026-12-24T14:21:38Z",
-  "updatedKst": "12/24 23:21 KST",
-  "usCloseTimeSec": 1798059600,
+  "updatedAt": "2026-12-24T15:00:36Z",
+  "updatedKst": "12/25 00:00 KST",
+  "usCloseTimeSec": 1798124431,
   "krxGoldTimeSec": 1798093198,
-  "fxRate": 1333.46,
+  "fxRate": 1333.09,
   "fxSource": "yahoo",
   "quotes": {
     "BITO": {
-      "price": 12.45,
-      "marketTime": 1798059600,
+      "price": 12.98,
+      "marketTime": 1798124424,
       "source": "yahoo"
     },
     "BITX": {
-      "price": 5.64,
-      "marketTime": 1798059600,
+      "price": 6.118,
+      "marketTime": 1798124428,
       "source": "yahoo"
     },
     "BITU": {
-      "price": 4.33,
-      "marketTime": 1798059600,
+      "price": 4.69,
+      "marketTime": 1798124427,
       "source": "yahoo"
     },
     "ETHU": {
-      "price": 8.78,
-      "marketTime": 1798059600,
+      "price": 9.385,
+      "marketTime": 1798124428,
       "source": "yahoo"
     },
     "SOLT": {
-      "price": 16.86,
-      "marketTime": 1798059600,
+      "price": 17.93,
+      "marketTime": 1798124422,
       "source": "yahoo"
     },
     "SOXL": {
-      "price": 40.05,
-      "marketTime": 1798059600,
+      "price": 40.429,
+      "marketTime": 1798124431,
       "source": "yahoo"
     },
     "KORU": {
       "price": 6.73,
-      "marketTime": 1798059600,
+      "marketTime": 1798124431,
       "source": "yahoo"
     },
     "RAM": {
-      "price": 4.795,
-      "marketTime": 1798059600,
+      "price": 4.81,
+      "marketTime": 1798124427,
       "source": "yahoo"
     },
     "TSLA": {
-      "price": 394.02,
-      "marketTime": 1798059600,
+      "price": 395.51,
+      "marketTime": 1798124425,
       "source": "yahoo"
     },
     "000660.KS": {
@@ -68,10 +68,10 @@
       "source": "naver_krx"
     },
     "GC=F": {
-      "price": 3654.4,
-      "marketTime": 1798121484,
+      "price": 3650.5,
+      "marketTime": 1798123830,
       "source": "yahoo"
     }
   },
-  "fxNaver": 1334.4
+  "fxNaver": 1333.9
 }
