@@ -18,7 +18,7 @@
     currency: 'KRW',
     unit: '돈',
     shares: 45,
-    closePrice: 597262,
+    closePrice: 590775,
     avgPrice: 0,
     costKrwOverride: null,
     coin: 'GOLD',
@@ -30,7 +30,7 @@
     goldPremiumPct: 0,
   };
 
-  // Exact holdings synced to user's Toss Securities screenshots (Dec 20 sync + Dec 18 closes)
+  // Exact holdings synced to user's Toss Securities screenshots (Dec 25 sync + Dec 24 closes)
   const DEFAULT_HOLDINGS = [
     {
       id: 'bito',
@@ -40,7 +40,7 @@
       group: 'crypto',
       currency: 'USD',
       shares: 152,
-      closePrice: 12.1,
+      closePrice: 13.1,
       avgPrice: 14.8636,
       costKrwOverride: 3181165,
       coin: 'BTC',
@@ -58,7 +58,7 @@
       group: 'crypto',
       currency: 'USD',
       shares: 287,
-      closePrice: 5.31,
+      closePrice: 6.23,
       avgPrice: 6.8393,
       costKrwOverride: 2609878,
       coin: 'BTC',
@@ -76,7 +76,7 @@
       group: 'crypto',
       currency: 'USD',
       shares: 473,
-      closePrice: 4.09,
+      closePrice: 4.77,
       avgPrice: 6.7885,
       costKrwOverride: 4341605,
       coin: 'BTC',
@@ -94,7 +94,7 @@
       group: 'crypto',
       currency: 'USD',
       shares: 357,
-      closePrice: 8.53,
+      closePrice: 9.35,
       avgPrice: 10.2934,
       costKrwOverride: 5201974,
       coin: 'ETH',
@@ -112,7 +112,7 @@
       group: 'crypto',
       currency: 'USD',
       shares: 213,
-      closePrice: 15.83,
+      closePrice: 17.96,
       avgPrice: 22.5986,
       costKrwOverride: 6815326,
       coin: 'SOL',
@@ -130,7 +130,7 @@
       group: 'us_equity',
       currency: 'USD',
       shares: 440,
-      closePrice: 45.27,
+      closePrice: 38.77,
       avgPrice: 33.3437,
       costKrwOverride: 19368833,
       coin: 'BTC',
@@ -148,7 +148,7 @@
       group: 'us_equity',
       currency: 'USD',
       shares: 24,
-      closePrice: 6.49,
+      closePrice: 6.62,
       avgPrice: 4.7500,
       costKrwOverride: 153170,
       coin: 'BTC',
@@ -166,7 +166,7 @@
       group: 'us_equity',
       currency: 'USD',
       shares: 10,
-      closePrice: 5.065,
+      closePrice: 4.66,
       avgPrice: 3.3000,
       costKrwOverride: 44339,
       coin: 'BTC',
@@ -184,7 +184,7 @@
       group: 'us_equity',
       currency: 'USD',
       shares: 0.00801,
-      closePrice: 393.33,
+      closePrice: 393.52,
       avgPrice: 293.87,
       costKrwOverride: 2972,
       coin: 'BTC',
@@ -202,7 +202,7 @@
       group: 'kr_equity',
       currency: 'KRW',
       shares: 1,
-      closePrice: 1223000,
+      closePrice: 1174000,
       avgPrice: 1139714,
       costKrwOverride: 1139714,
       coin: 'BTC',
@@ -220,7 +220,7 @@
       group: 'kr_equity',
       currency: 'KRW',
       shares: 7,
-      closePrice: 177700,
+      closePrice: 183800,
       avgPrice: 177080,
       costKrwOverride: 1239560,
       coin: 'BTC',
@@ -233,13 +233,13 @@
     structuredClone(DEFAULT_GOLD_HOLDING),
   ];
 
-  const DEFAULT_CASH = { krw: 11618725, usd: 2737.09 };
+  const DEFAULT_CASH = { krw: 9918738, usd: 1466.18 };
 
   // Runtime state
   const state = {
     holdings: [],
     cash: { ...DEFAULT_CASH },
-    fxRate: 1347.0,
+    fxRate: 1333.04,
     fxManual: false,
     currency: 'KRW',      // 'KRW' | 'USD'
     displayMode: 'value', // 'value' | 'price'
@@ -262,6 +262,7 @@
     tossSync20261217: false,
     tossSync20261217pm: false,
     tossSync20261220: false,
+    tossSync20261225: false,
 
     // Live market data
     coins: {
@@ -311,6 +312,7 @@
         state.tossSync20261217 = Boolean(parsed.tossSync20261217);
         state.tossSync20261217pm = Boolean(parsed.tossSync20261217pm);
         state.tossSync20261220 = Boolean(parsed.tossSync20261220);
+        state.tossSync20261225 = Boolean(parsed.tossSync20261225);
         if (!state.tossSync20261213) {
           const soxl = state.holdings.find((h) => h.id === 'soxl' || h.symbol === 'SOXL');
           if (soxl) {
@@ -397,6 +399,11 @@
           state.tossSync20261220 = true;
           saveState();
         }
+        if (!state.tossSync20261225) {
+          state.cash = { ...DEFAULT_CASH };
+          state.tossSync20261225 = true;
+          saveState();
+        }
       } else {
         state.holdings = structuredClone(DEFAULT_HOLDINGS);
         state.goldMigrated = true;
@@ -404,6 +411,7 @@
         state.tossSync20261217 = true;
         state.tossSync20261217pm = true;
         state.tossSync20261220 = true;
+        state.tossSync20261225 = true;
       }
     } catch {
       state.holdings = structuredClone(DEFAULT_HOLDINGS);
@@ -412,6 +420,7 @@
       state.tossSync20261217 = true;
       state.tossSync20261217pm = true;
       state.tossSync20261220 = true;
+      state.tossSync20261225 = true;
     }
   }
 
@@ -435,6 +444,7 @@
         tossSync20261217: state.tossSync20261217,
         tossSync20261217pm: state.tossSync20261217pm,
         tossSync20261220: state.tossSync20261220,
+        tossSync20261225: state.tossSync20261225,
       }));
     } catch {
       // Ignore storage quota errors
@@ -619,6 +629,7 @@
     const nyMin = ny.hour * 60 + ny.minute;
     const kstMin = kst.hour * 60 + kst.minute;
 
+    const isFixedHoliday = (z) => (z.month === 12 && z.day === 25) || (z.month === 1 && z.day === 1);
     if (
       ny.weekday === 6 ||
       ny.weekday === 0 ||
@@ -627,18 +638,25 @@
     ) {
       return '주말 코인 추정';
     }
-    if (ny.weekday >= 1 && ny.weekday <= 5 && nyMin >= 9 * 60 + 30 && nyMin < 16 * 60) {
+    if (isFixedHoliday(ny) && isFixedHoliday(kst)) {
+      return '휴장일 · 코인 추정';
+    }
+    if (!isFixedHoliday(ny) && ny.weekday >= 1 && ny.weekday <= 5 && nyMin >= 9 * 60 + 30 && nyMin < 16 * 60) {
       return '미장 정규장 개장 중';
     }
     if (
+      !isFixedHoliday(ny) &&
       ny.weekday >= 1 &&
       ny.weekday <= 5 &&
       ((nyMin >= 4 * 60 && nyMin < 9 * 60 + 30) || (nyMin >= 16 * 60 && nyMin < 20 * 60))
     ) {
       return '미장 장외거래 중';
     }
-    if (kst.weekday >= 1 && kst.weekday <= 5 && kstMin >= 9 * 60 && kstMin < 15 * 60 + 30) {
+    if (!isFixedHoliday(kst) && kst.weekday >= 1 && kst.weekday <= 5 && kstMin >= 9 * 60 && kstMin < 15 * 60 + 30) {
       return '국장 개장 중';
+    }
+    if (isFixedHoliday(ny) || isFixedHoliday(kst)) {
+      return '휴장일 · 코인 추정';
     }
     return '장 마감 · 코인 추정';
   }
@@ -2316,6 +2334,7 @@
       state.tossSync20261217 = true;
       state.tossSync20261217pm = true;
       state.tossSync20261220 = true;
+      state.tossSync20261225 = true;
       saveState();
       applyStaticUiControls();
       fetchFxRate();
