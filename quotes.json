@@ -1,9 +1,9 @@
 {
-  "updatedAt": "2026-12-25T07:28:54Z",
-  "updatedKst": "12/25 16:28 KST",
+  "updatedAt": "2026-12-25T11:23:21Z",
+  "updatedKst": "12/25 20:23 KST",
   "usCloseTimeSec": 1798135200,
   "krxGoldTimeSec": 1798093198,
-  "fxRate": 1338.03,
+  "fxRate": 1334.16,
   "fxSource": "yahoo",
   "quotes": {
     "BITO": {
