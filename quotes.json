@@ -1,9 +1,9 @@
 {
-  "updatedAt": "2026-12-28T21:27:29Z",
-  "updatedKst": "12/29 06:27 KST",
+  "updatedAt": "2026-12-28T23:54:01Z",
+  "updatedKst": "12/29 08:54 KST",
   "usCloseTimeSec": 1798491600,
-  "krxGoldTimeSec": 1798438789,
-  "fxRate": 1338.94,
+  "krxGoldTimeSec": 1798470000,
+  "fxRate": 1338.0,
   "fxSource": "yahoo",
   "quotes": {
     "BITO": {
@@ -52,24 +52,24 @@
       "source": "yahoo"
     },
     "000660.KS": {
-      "price": 1119000,
+      "price": 1153000,
       "marketTime": 0,
       "source": "naver"
     },
     "005930.KS": {
-      "price": 179100,
+      "price": 178000,
       "marketTime": 0,
       "source": "naver"
     },
     "KRX_GOLD_DON": {
       "price": 584138,
       "pricePerGram": 155770,
-      "marketTime": 1798438789,
+      "marketTime": 1798470000,
       "source": "naver_krx"
     },
     "GC=F": {
-      "price": 3609.6,
-      "marketTime": 1798492646,
+      "price": 3620.1,
+      "marketTime": 1798501432,
       "source": "yahoo"
     }
   },
