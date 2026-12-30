@@ -1,54 +1,54 @@
 {
-  "updatedAt": "2026-12-30T18:24:00Z",
-  "updatedKst": "12/31 03:24 KST",
-  "usCloseTimeSec": 1798655037,
+  "updatedAt": "2026-12-30T20:51:16Z",
+  "updatedKst": "12/31 05:51 KST",
+  "usCloseTimeSec": 1798663871,
   "krxGoldTimeSec": 1798611598,
-  "fxRate": 1335.05,
+  "fxRate": 1335.34,
   "fxSource": "yahoo",
   "quotes": {
     "BITO": {
-      "price": 12.775,
-      "marketTime": 1798655006,
+      "price": 12.745,
+      "marketTime": 1798663851,
       "source": "yahoo"
     },
     "BITX": {
-      "price": 5.91,
-      "marketTime": 1798655027,
+      "price": 5.89,
+      "marketTime": 1798663821,
       "source": "yahoo"
     },
     "BITU": {
-      "price": 4.535,
-      "marketTime": 1798655016,
+      "price": 4.505,
+      "marketTime": 1798663800,
       "source": "yahoo"
     },
     "ETHU": {
       "price": 9.155,
-      "marketTime": 1798655036,
+      "marketTime": 1798663855,
       "source": "yahoo"
     },
     "SOLT": {
-      "price": 16.53,
-      "marketTime": 1798655028,
+      "price": 16.47,
+      "marketTime": 1798663800,
       "source": "yahoo"
     },
     "SOXL": {
-      "price": 35.43,
-      "marketTime": 1798655037,
+      "price": 35.324,
+      "marketTime": 1798663871,
       "source": "yahoo"
     },
     "KORU": {
-      "price": 5.845,
-      "marketTime": 1798655035,
+      "price": 5.805,
+      "marketTime": 1798663866,
       "source": "yahoo"
     },
     "RAM": {
-      "price": 4.215,
-      "marketTime": 1798655032,
+      "price": 4.195,
+      "marketTime": 1798663871,
       "source": "yahoo"
     },
     "TSLA": {
-      "price": 384.62,
-      "marketTime": 1798655037,
+      "price": 386.402,
+      "marketTime": 1798663871,
       "source": "yahoo"
     },
     "000660.KS": {
@@ -68,10 +68,10 @@
       "source": "naver_krx"
     },
     "GC=F": {
-      "price": 3528.6,
-      "marketTime": 1798653896,
+      "price": 3532.4,
+      "marketTime": 1798661090,
       "source": "yahoo"
     }
   },
-  "fxNaver": 1335.8
+  "fxNaver": 1336.2
 }
