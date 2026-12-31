@@ -1,9 +1,9 @@
 {
-  "updatedAt": "2026-12-31T01:34:15Z",
-  "updatedKst": "12/31 10:34 KST",
+  "updatedAt": "2026-12-31T02:30:58Z",
+  "updatedKst": "12/31 11:30 KST",
   "usCloseTimeSec": 1798664400,
   "krxGoldTimeSec": 1798611598,
-  "fxRate": 1332.49,
+  "fxRate": 1331.32,
   "fxSource": "yahoo",
   "quotes": {
     "BITO": {
@@ -68,10 +68,10 @@
       "source": "naver_krx"
     },
     "GC=F": {
-      "price": 3521.6,
-      "marketTime": 1798679097,
+      "price": 3541.7,
+      "marketTime": 1798682698,
       "source": "yahoo"
     }
   },
-  "fxNaver": 1333.1
+  "fxNaver": 1331.5
 }
