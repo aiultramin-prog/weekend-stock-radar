@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2027-01-01T07:55:22Z",
-  "updatedKst": "01/01 16:55 KST",
+  "updatedAt": "2027-01-01T12:17:48Z",
+  "updatedKst": "01/01 21:17 KST",
   "usCloseTimeSec": 1798750801,
   "krxGoldTimeSec": 1798611598,
   "fxRate": 1326.8,
@@ -73,5 +73,5 @@
       "source": "yahoo"
     }
   },
-  "fxNaver": 1333.0
+  "fxNaver": 1334.0
 }
